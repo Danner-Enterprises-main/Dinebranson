@@ -1,16 +1,35 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
     rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
+      "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
     },
+  },
+  // Old-site URLs, so existing search results and links keep working.
+  async redirects() {
+    return [
+      { source: "/branson-coupons", destination: "/coupons", permanent: true },
+      { source: "/policies/terms.aspx", destination: "/terms", permanent: true },
+      { source: "/policies/privacy.aspx", destination: "/privacy", permanent: true },
+      { source: "/default.aspx", destination: "/", permanent: true },
+      { source: "/blog/:path*", destination: "/", permanent: false },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
   },
 };
 

@@ -1,0 +1,143 @@
+// Restaurants recovered from the Sept 2024 crawl of the old site.
+// Slugs match the old URLs (minus the numeric ID) so redirects line up.
+// Town and cuisine are best-effort and must be verified before launch.
+
+export type Restaurant = {
+  id: string;
+  oldId: number | null;
+  slug: string;
+  name: string;
+  town: string;
+  cuisines: string[];
+  status: "published" | "closed" | "hidden";
+  description?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  address?: string | null;
+  hours?: string | null;
+  offer?: string | null;
+  claimed?: boolean;
+  featured?: boolean;
+};
+
+export const CUISINES: Record<string, string> = {
+  american: "American",
+  breakfast: "Breakfast",
+  barbecue: "Barbecue",
+  steak: "Steak",
+  mexican: "Mexican",
+  "pizza-italian": "Pizza and Italian",
+  seafood: "Seafood",
+  japanese: "Japanese",
+  "burgers-fast-food": "Burgers and fast food",
+  "ice-cream-sweets": "Ice cream and sweets",
+  "bar-grill": "Bar and grill",
+  "cafe-bakery": "Cafe and bakery",
+  "fine-dining": "Fine dining",
+};
+
+export const TOWNS: Record<string, string> = {
+  branson: "Branson",
+  "branson-west": "Branson West",
+  forsyth: "Forsyth",
+  hollister: "Hollister",
+  "indian-point": "Indian Point",
+  "kimberling-city": "Kimberling City",
+  "reeds-spring": "Reeds Spring",
+  ridgedale: "Ridgedale",
+  "shell-knob": "Shell Knob",
+  taneyville: "Taneyville",
+  "walnut-shade": "Walnut Shade",
+};
+
+type Row = [number, string, string, string, string[], boolean?];
+
+const rows: Row[] = [
+  [2364, "abbys-tourist-trap", "Abby's Tourist Trap", "branson", ["american"]],
+  [9546, "aw-all-american-food-at-tanger-outlets", "A&W All American Food at Tanger Outlets", "branson", ["burgers-fast-food"]],
+  [3325, "andy-bs-bowl-social", "Andy B's Bowl Social", "branson", ["bar-grill", "american"]],
+  [1844, "andy-williams-moon-river-grill-closedreplaced", "Andy Williams Moon River Grill", "branson", ["american"], true],
+  [9232, "andys-frozen-custard", "Andy's Frozen Custard", "branson", ["ice-cream-sweets"]],
+  [3324, "applebees-grill-bar", "Applebee's Grill & Bar", "branson", ["bar-grill", "american"]],
+  [5187, "arandas-tacos", "Arandas Tacos", "branson", ["mexican"]],
+  [5354, "arnies-barn-at-top-of-the-rock", "Arnie's Barn at Top of the Rock", "ridgedale", ["mexican"]],
+  [3693, "atrium-cafe-wine-bar-at-chateau-on-the-lake", "Atrium Cafe & Wine Bar at Chateau on the Lake", "branson", ["cafe-bakery"]],
+  [8749, "auntie-annes-soft-pretzels-at-branson-landing", "Auntie Anne's Soft Pretzels at Branson Landing", "branson", ["ice-cream-sweets"]],
+  [5466, "babas-burgers-gyros-closed", "Baba's Burgers & Gyros", "branson", ["burgers-fast-food"], true],
+  [6926, "backstage-wine-bar-closed", "Backstage Wine Bar", "branson", ["bar-grill"], true],
+  [7143, "baskinrobbins", "Baskin-Robbins", "branson", ["ice-cream-sweets"]],
+  [3163, "big-whiskeys-american-restaurant-bar", "Big Whiskey's American Restaurant & Bar", "branson", ["bar-grill", "american"]],
+  [2712, "billy-bobs-dairyland", "Billy Bob's Dairyland", "branson", ["burgers-fast-food"]],
+  [4254, "billygails-cafe", "Billy Gail's Cafe", "branson", ["breakfast", "cafe-bakery"]],
+  [7946, "black-oak-grill-at-branson-landing", "Black Oak Grill at Branson Landing", "branson", ["american", "bar-grill"]],
+  [2434, "bob-evans-restaurant", "Bob Evans Restaurant", "branson", ["breakfast", "american"]],
+  [1848, "bradford-inn-eatery-bakeshop", "Bradford Inn Eatery & Bakeshop", "branson", ["cafe-bakery"]],
+  [7618, "branson-cafe", "Branson Cafe", "branson", ["breakfast", "american"]],
+  [7331, "brics-belgian-waffle-and-pancake-house", "Bric's Belgian Waffle and Pancake House", "branson", ["breakfast"]],
+  [2642, "bt-bones-steakhouse-closedreplaced", "BT Bones Steakhouse", "branson", ["steak"], true],
+  [1759, "bucketlist-restaurant-bar", "Bucketlist Restaurant & Bar", "branson", ["bar-grill", "american"]],
+  [6764, "buckinghams-prime-rib-steakhouse-closed", "Buckingham's Prime Rib & Steakhouse", "branson", ["steak"], true],
+  [8612, "buffalo-wild-wings-closedreplaced", "Buffalo Wild Wings", "branson", ["bar-grill"], true],
+  [7966, "burger-shack", "Burger Shack", "branson", ["burgers-fast-food"]],
+  [2878, "candlestick-inn-restaurant-closed", "Candlestick Inn Restaurant", "branson", ["fine-dining"], true],
+  [5635, "cantina-laredo", "Cantina Laredo", "branson", ["mexican"]],
+  [6062, "casa-fuentes-mexican-restaurant", "Casa Fuentes Mexican Restaurant", "branson", ["mexican"]],
+  [4799, "casa-fuentes-mexican-restaurant-2", "Casa Fuentes Mexican Restaurant 2", "branson", ["mexican"]],
+  [9864, "cherryberry-self-serve-yogurt-bar", "CherryBerry Self-Serve Yogurt Bar", "branson", ["ice-cream-sweets"]],
+  [3821, "chilis-grill-bar", "Chili's Grill & Bar", "branson", ["bar-grill", "american"]],
+  [3774, "clear", "Clear", "branson", ["bar-grill"]],
+  [4561, "cold-stone-creamery", "Cold Stone Creamery", "branson", ["ice-cream-sweets"]],
+  [6837, "dairy-queen-grill-chill", "Dairy Queen Grill & Chill", "branson", ["burgers-fast-food", "ice-cream-sweets"]],
+  [5675, "dairy-queen-grill-chill-248", "Dairy Queen Grill & Chill (Highway 248)", "branson", ["burgers-fast-food", "ice-cream-sweets"]],
+  [1705, "dobyns-dining-room-at-the-keeter-center", "Dobyns Dining Room at The Keeter Center", "hollister", ["american", "fine-dining"]],
+  [7441, "dominos-pizza-1601", "Domino's Pizza", "branson", ["pizza-italian"]],
+  [8885, "el-morro-tacos", "El Morro Tacos", "branson", ["mexican"]],
+  [7762, "el-patio", "El Patio", "branson", ["mexican"]],
+  [7626, "elenitas-mexican-cafe-closed", "Elenita's Mexican Cafe", "branson", ["mexican"], true],
+  [7142, "fall-creek-steak-catfish-house", "Fall Creek Steak & Catfish House", "branson", ["steak", "seafood"]],
+  [1167, "freddys-frozen-custard-steakburgers", "Freddy's Frozen Custard & Steakburgers", "branson", ["burgers-fast-food", "ice-cream-sweets"]],
+  [9430, "garfields-restaurant-pub", "Garfield's Restaurant & Pub", "branson", ["bar-grill", "american"]],
+  [6477, "glenns-frozen-custard", "Glenn's Frozen Custard", "branson", ["ice-cream-sweets"]],
+  [2549, "japanese-kitchen", "Japanese Kitchen", "branson", ["japanese"]],
+  [7673, "jimmy-buffetts-landshark-bar-grill", "Jimmy Buffett's LandShark Bar & Grill", "branson", ["bar-grill", "seafood"]],
+  [3164, "landrys-seafood-house", "Landry's Seafood House", "branson", ["seafood"]],
+  [3384, "ledgestone-grille", "Ledgestone Grille", "branson-west", ["american"]],
+  [5717, "level-2-steakhouse", "Level 2 Steakhouse", "branson", ["steak", "fine-dining"]],
+  [8699, "little-hacienda-branson", "Little Hacienda (Branson)", "branson", ["mexican"]],
+  [3402, "little-hacienda-hollister", "Little Hacienda (Hollister)", "hollister", ["mexican"]],
+  [8956, "mcdonalds-branson-hills", "McDonald's (Branson Hills)", "branson", ["burgers-fast-food"]],
+  [9513, "mcdonalds-branson-west", "McDonald's (Branson West)", "branson-west", ["burgers-fast-food"]],
+  [1874, "mcdonalds-forsyth", "McDonald's (Forsyth)", "forsyth", ["burgers-fast-food"]],
+  [8172, "mcdonalds-highway-248", "McDonald's (Highway 248)", "branson", ["burgers-fast-food"]],
+  [9218, "mcdonalds-highway-76", "McDonald's (Highway 76)", "branson", ["burgers-fast-food"]],
+  [3836, "mcdonalds-hollister", "McDonald's (Hollister)", "hollister", ["burgers-fast-food"]],
+  [9145, "mitsu-neko-fusion-cuisine-sushi-bar", "Mitsu Neko Fusion Cuisine & Sushi Bar", "branson", ["japanese"]],
+  [6767, "moes-southwest-grill", "Moe's Southwest Grill", "branson", ["mexican"]],
+  [1382, "momo-sushi-grill", "Momo Sushi & Grill", "branson", ["japanese"]],
+  [8343, "mr-gs-pizza-pub", "Mr. G's Pizza & Pub", "branson", ["pizza-italian"]],
+  [8372, "mr-gilbertis-place", "Mr. Gilberti's Place", "hollister", ["pizza-italian"]],
+  [2858, "oaxaca", "Oaxaca", "branson", ["mexican"]],
+  [4162, "old-chicago-closedreplaced", "Old Chicago", "branson", ["pizza-italian"], true],
+  [1752, "olive-garden-italian-restaurant", "Olive Garden Italian Restaurant", "branson", ["pizza-italian"]],
+  [5452, "paddlewheel-the-at-main-street-lake-cruises", "The Paddlewheel at Main Street Lake Cruises", "branson", ["bar-grill"]],
+  [5225, "pancho-villa-tex-mex-restaurant", "Pancho Villa Tex-Mex Restaurant", "branson", ["mexican"]],
+  [2146, "pasghettis-italian-restaurant", "Pasghetti's Italian Restaurant", "branson", ["pizza-italian"]],
+  [5559, "pickin-porch-grill-in-the-branson-craft-mall", "Pickin' Porch Grill in the Branson Craft Mall", "branson", ["american"]],
+  [6777, "pizza-by-the-chef-branson-west", "Pizza by the Chef (Branson West)", "branson-west", ["pizza-italian"]],
+  [1631, "pizza-by-the-chef-hollister", "Pizza by the Chef (Hollister)", "hollister", ["pizza-italian"]],
+  [9541, "qdoba-mexican-eats", "Qdoba Mexican Eats", "branson", ["mexican"]],
+  [8648, "shogun-japanese-steakhouse-sushi-bar", "Shogun Japanese Steakhouse & Sushi Bar", "branson", ["japanese", "steak"]],
+  [1878, "taco-bell-branson-west", "Taco Bell (Branson West)", "branson-west", ["mexican", "burgers-fast-food"]],
+  [1226, "wakyoto-japanese-restaurant", "Wakyoto Japanese Restaurant", "branson", ["japanese"]],
+  [3538, "whipper-snappers", "Whipper Snappers", "branson", ["seafood"]],
+];
+
+export const SEED: Restaurant[] = rows.map(([oldId, slug, name, town, cuisines, closed]) => ({
+  id: `seed-${oldId}`,
+  oldId,
+  slug,
+  name,
+  town,
+  cuisines,
+  status: closed ? "closed" : "published",
+}));
