@@ -7,6 +7,7 @@ import { hoursRows, hoursSchema } from "../../../lib/hours";
 import { CouponBand, RatingLine, RestaurantCard, cuisineLine } from "../../../components/ui";
 import ReviewForm from "../../../components/ReviewForm";
 import ReviewList from "../../../components/ReviewList";
+import ShareButton from "../../../components/ShareButton";
 
 type Props = { params: Promise<{ slug: string }> };
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
@@ -47,6 +48,16 @@ export default async function RestaurantPage({ params }: Props) {
   const kinds = r.cuisines.map((c) => CUISINES[c]).filter(Boolean);
   const feats = (r.features ?? []).map((f) => FEATURES[f]).filter(Boolean);
   const about = `${r.name} is ${kinds.length ? `${/^[aeiou]/i.test(kinds[0]) ? "an" : "a"} ${kinds.join(" and ").toLowerCase()} spot` : "a restaurant"} in ${town}, Missouri${town === "Branson" ? "" : ", in the Branson lakes area"}.`;
+
+  const missing = [
+    !photos.length && "photos",
+    !r.description && "a description",
+    !hrs.length && !r.hours && "hours",
+    !r.phone && "a phone number",
+    !r.address && "a street address",
+    !r.menuUrl && "a menu",
+  ].filter((x): x is string => !!x);
+  const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0]);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -174,10 +185,19 @@ export default async function RestaurantPage({ params }: Props) {
       ) : null}
 
       {!r.claimed && r.status !== "closed" ? (
-        <div className="rounded-xl border border-line p-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-muted">Own or manage {r.name}?</p>
-          <Link href={`/claim/${r.slug}`} data-track="claim_start" data-track-item={r.slug} className="py-3 font-semibold text-brand underline">Claim this page free</Link>
-        </div>
+        <section aria-labelledby="claim" className={`rounded-2xl p-5 flex flex-col gap-3 ${missing.length ? "bg-sand border-2 border-brand" : "border border-line"}`}>
+          <h2 id="claim" className="font-display font-extrabold text-xl sm:text-2xl">Is this your business? Claim your listing</h2>
+          {missing.length ? (
+            <p>This page is missing {list(missing)}. Owners and managers can add them free in a few minutes, and reply to reviews.</p>
+          ) : (
+            <p className="text-muted">Owners and managers can update this page free: hours, photos, menu link, a current offer and replies to reviews.</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/claim/${r.slug}`} data-track="claim_start" data-track-item={r.slug} className="min-h-12 px-5 flex items-center rounded-[10px] bg-brand text-white font-semibold hover:bg-brand-dark">Claim this listing free</Link>
+            <ShareButton title={`${r.name} on DineBranson`} text={`Is this your restaurant? Claim your free DineBranson page and add your photos, hours and menu.`} item={r.slug} />
+          </div>
+          <p className="text-sm text-muted">Know someone who works at {r.name}? Send them this page.</p>
+        </section>
       ) : null}
 
       {nearby.length ? (
