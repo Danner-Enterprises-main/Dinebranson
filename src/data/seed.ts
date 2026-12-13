@@ -63,6 +63,8 @@ export const CUISINES: Record<string, string> = {
   "bar-grill": "Bar and grill",
   "cafe-bakery": "Cafe and bakery",
   "fine-dining": "Fine dining",
+  asian: "Asian",
+  international: "International",
 };
 
 export const TOWNS: Record<string, string> = {

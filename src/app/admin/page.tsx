@@ -37,6 +37,8 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
 
       <p className="text-muted">Signed in as {auth.user.email}. Waiting now: {messages.length} message{messages.length === 1 ? "" : "s"}, {claims.length} claim{claims.length === 1 ? "" : "s"}, {reviews.length} review{reviews.length === 1 ? "" : "s"}.</p>
 
+      <Link href="/admin/drafts" className="self-start min-h-11 px-4 flex items-center rounded-[10px] bg-char text-white font-medium">Draft listings to review</Link>
+
       <section className="flex flex-col gap-3">
         <h2 className="font-display font-semibold text-xl">Messages waiting ({messages.length})</h2>
         {messages.length === 0 ? <p className="text-muted">Nothing waiting.</p> : null}

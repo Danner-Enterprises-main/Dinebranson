@@ -73,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/privacy" className="py-2 underline">Privacy</Link>
               <a href={TEL} data-track="phone_click" data-track-item="footer" className="py-2 underline">{PHONE}</a>
             </nav>
-            <p>© DineBranson.com, a Save on Branson site.</p>
+            <p>© DineBranson.com, a Save on Branson site. Some listing data from Overture Maps Foundation.</p>
           </div>
         </footer>
       </body>

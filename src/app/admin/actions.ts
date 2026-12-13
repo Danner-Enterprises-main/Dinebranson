@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import bundle from "../../data/import/overture-2026-12.json";
 import { redirect } from "next/navigation";
 import { esc, sendEmail, siteUrl } from "../../lib/email";
 import { supabaseServer } from "../../lib/supabase/server";
@@ -76,4 +77,25 @@ export async function closeMessage(formData: FormData) {
     });
   }
   redirect(`/admin?done=${error ? "0" : "1"}`);
+}
+
+/** Loads the bundled restaurant pull as hidden drafts. Safe to run twice: rows already present are skipped. */
+export async function importDrafts() {
+  const supabase = await supabaseServer();
+  if (!supabase) return;
+  const { data, error } = await supabase.rpc("staff_import_drafts", { p: { new: bundle.new, enrich: bundle.enrich } });
+  const r = (data ?? {}) as { added?: number; filled?: number };
+  if (!error && r.filled) revalidatePath("/", "layout");
+  redirect(error ? "/admin/drafts?done=0" : `/admin/drafts?added=${r.added ?? 0}&filled=${r.filled ?? 0}`);
+}
+
+export async function setDrafts(formData: FormData) {
+  const supabase = await supabaseServer();
+  if (!supabase) return;
+  const ids = formData.getAll("ids").map(String).filter((v) => /^[0-9a-f-]{36}$/.test(v));
+  const publish = formData.get("decision") === "publish";
+  if (!ids.length) redirect("/admin/drafts?done=0");
+  const { data, error } = await supabase.rpc("staff_set_drafts", { p_ids: ids, p_publish: publish });
+  if (!error && publish) revalidatePath("/", "layout");
+  redirect(error ? "/admin/drafts?done=0" : `/admin/drafts?${publish ? "published" : "removed"}=${data ?? 0}`);
 }

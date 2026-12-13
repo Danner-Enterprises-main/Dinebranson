@@ -1,0 +1,3 @@
+-- Draft listing import (applied Dec 13, 2026 as Supabase migration "draft_listings_import").
+-- Adds restaurants.source, source_id (unique), lat, lng; allows status 'rejected';
+-- staff-only functions staff_import_drafts(jsonb), staff_drafts(), staff_set_drafts(uuid[], boolean).
