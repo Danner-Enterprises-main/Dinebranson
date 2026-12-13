@@ -18,7 +18,36 @@ export type Restaurant = {
   offer?: string | null;
   claimed?: boolean;
   featured?: boolean;
+  zip?: string | null;
+  phoneAlt?: string | null;
+  menuUrl?: string | null;
+  price?: string | null;
+  features?: string[];
+  hoursJson?: HoursJson | null;
 };
+
+/** Open and close times per day in 24-hour "HH:MM"; null means closed that day; a missing day means not provided. */
+export type HoursJson = Partial<Record<DayKey, { o: string; c: string } | null>>;
+export type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+export const FEATURES: Record<string, string> = {
+  "kid-friendly": "Kid friendly",
+  "outdoor-seating": "Outdoor seating",
+  "live-music": "Live music",
+  takeout: "Takeout",
+  delivery: "Delivery",
+  reservations: "Takes reservations",
+  groups: "Good for groups",
+  "full-bar": "Full bar",
+  "breakfast-all-day": "Breakfast all day",
+  buffet: "Buffet",
+  "lake-view": "Lake view",
+  "gluten-free-options": "Gluten-free options",
+  "vegetarian-options": "Vegetarian options",
+  "open-late": "Open late",
+};
+
+export const PRICES = ["$", "$$", "$$$", "$$$$"];
 
 export const CUISINES: Record<string, string> = {
   american: "American",

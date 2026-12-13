@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { CUISINES, TOWNS, type Restaurant } from "../data/seed";
+import type { Stats } from "../lib/data";
 
-export function CouponBand({ compact = false }: { compact?: boolean }) {
+export function CouponBand({ compact = false, from }: { compact?: boolean; from?: string }) {
   return (
     <Link
       href="/coupons"
+      data-track="coupon_cta_click"
+      data-track-item={from ?? "band"}
       className="flex items-center justify-between gap-3 rounded-2xl bg-go text-white p-4 sm:p-5 hover:bg-go-dark"
     >
       <span className="flex flex-col gap-0.5">
@@ -25,7 +28,36 @@ export function cuisineLine(r: Restaurant) {
   return [c, TOWNS[r.town] ?? r.town].filter(Boolean).join(" · ");
 }
 
-export function RestaurantCard({ r }: { r: Restaurant }) {
+export function Stars({ value, size = 16 }: { value: number; size?: number }) {
+  const pct = Math.max(0, Math.min(100, (value / 5) * 100));
+  const row = (color: string) => (
+    <span className="flex" style={{ color }}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg key={i} width={size} height={size} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="shrink-0">
+          <path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z" />
+        </svg>
+      ))}
+    </span>
+  );
+  return (
+    <span role="img" aria-label={`${value} out of 5 stars`} className="relative inline-block align-middle" style={{ width: size * 5, height: size }}>
+      <span className="absolute inset-0">{row("#d6d1cc")}</span>
+      <span className="absolute inset-0 overflow-hidden" style={{ width: `${pct}%` }}>{row("#b45309")}</span>
+    </span>
+  );
+}
+
+export function RatingLine({ stats }: { stats?: Stats }) {
+  if (!stats) return null;
+  return (
+    <span className="flex items-center gap-1.5 text-sm text-muted">
+      <Stars value={stats.avg} />
+      <span>{stats.avg.toFixed(1)} ({stats.count} review{stats.count === 1 ? "" : "s"})</span>
+    </span>
+  );
+}
+
+export function RestaurantCard({ r, stats }: { r: Restaurant; stats?: Stats }) {
   return (
     <Link
       href={`/restaurants/${r.slug}`}
@@ -33,7 +65,8 @@ export function RestaurantCard({ r }: { r: Restaurant }) {
     >
       {r.featured ? <span className="text-xs font-semibold tracking-wide text-[#595959]">SPONSORED</span> : null}
       <span className="font-display font-semibold text-lg leading-snug">{r.name}</span>
-      <span className="text-sm text-muted">{cuisineLine(r)}</span>
+      <span className="text-sm text-muted">{cuisineLine(r)}{r.price ? ` · ${r.price}` : ""}</span>
+      <RatingLine stats={stats} />
       {r.offer ? <span className="text-sm font-semibold text-go-dark">Offer: {r.offer}</span> : null}
     </Link>
   );

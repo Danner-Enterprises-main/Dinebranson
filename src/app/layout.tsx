@@ -13,9 +13,9 @@ const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: "Branson Restaurants and Free Coupons | DineBranson", template: "%s | DineBranson" },
+  title: { default: "Branson Restaurants, Reviews and Free Dining Coupons | DineBranson", template: "%s | DineBranson" },
   description:
-    "Every restaurant in Branson, Missouri and the lakes area, with menus, hours and free Branson coupons for dining, shows and attractions.",
+    "Every restaurant in Branson, Missouri and the lakes area, with diner reviews, hours, photos and free Branson coupons for dining, shows and attractions.",
   alternates: { canonical: "/" },
 };
 
@@ -43,6 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav aria-label="Main" className="flex items-center gap-1 sm:gap-5 text-[15px] font-medium">
               <Link href="/restaurants" className="hidden sm:block py-3 hover:underline">Restaurants</Link>
+              <Link href="/reviews" className="hidden sm:block py-3 hover:underline">Reviews</Link>
+              <Link href="/guides" className="hidden lg:block py-3 hover:underline">Guides</Link>
               <Link href="/for-restaurants" className="hidden md:block py-3 hover:underline">For restaurants</Link>
               <a href={TEL} data-track="phone_click" data-track-item="header" className="hidden md:block py-3 hover:underline">{PHONE}</a>
               <Link href="/restaurants" className="sm:hidden px-2 py-3 text-sm">Restaurants</Link>
@@ -52,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
           </div>
         </header>
-        <main className="flex-1">{children}</main>
+        <main id="top" className="flex-1">{children}</main>
         <footer className="bg-char text-[#e6e1dc] text-sm">
           <div className="mx-auto max-w-6xl px-4 py-8 flex flex-col gap-4">
             <p className="max-w-3xl">
@@ -63,6 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1">
               <Link href="/restaurants" className="py-2 underline">Restaurants</Link>
               <Link href="/coupons" className="py-2 underline">Free coupons</Link>
+              <Link href="/reviews" className="py-2 underline">Restaurant reviews</Link>
+              <Link href="/guides" className="py-2 underline">Dining guides</Link>
               <Link href="/for-restaurants" className="py-2 underline">For restaurants</Link>
               <Link href="/terms" className="py-2 underline">Terms</Link>
               <Link href="/privacy" className="py-2 underline">Privacy</Link>

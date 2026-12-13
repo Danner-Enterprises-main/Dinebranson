@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import LoginForm from "../../components/LoginForm";
+import { Stars } from "../../components/ui";
+import { supabaseServer } from "../../lib/supabase/server";
+import { decideClaim, decideReview } from "./actions";
+
+export const metadata: Metadata = { title: "Staff review queue", robots: { index: false } };
+
+type ClaimItem = { id: string; restaurant: string; slug: string; listed_phone: string | null; contact_name: string; contact_phone: string; role: string; email: string | null; created_at: string };
+type ReviewItem = { id: string; restaurant: string; slug: string; rating: number; title: string | null; body: string; author_name: string; author_email: string; visited: string | null; created_at: string };
+
+const yes = "min-h-11 px-4 rounded-[10px] bg-go text-white font-semibold hover:bg-go-dark";
+const no = "min-h-11 px-4 rounded-[10px] border-2 border-[#8a1c1c] text-[#8a1c1c] font-semibold bg-white";
+
+async function Queue({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
+  const supabase = await supabaseServer();
+  if (!supabase) return <p className="rounded-xl bg-sand p-4">Not connected to the database yet.</p>;
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return <div className="flex flex-col gap-4"><p className="text-muted">Staff sign-in.</p><LoginForm next="/admin" /></div>;
+  const { data, error } = await supabase.rpc("staff_queue");
+  if (error || !data) {
+    return <p className="rounded-xl bg-sand p-4">{auth.user.email} is not on the staff list. <Link href="/portal" className="text-brand underline font-semibold">Go to the owner portal</Link>.</p>;
+  }
+  const { claims, reviews } = data as { claims: ClaimItem[]; reviews: ReviewItem[] };
+
+  return (
+    <div className="flex flex-col gap-8">
+      {sp.done === "1" ? <p role="status" className="rounded-xl bg-[#eaf5ee] p-4 font-semibold text-go-dark">Done.</p> : null}
+      {sp.done === "0" ? <p role="alert" className="rounded-xl bg-[#fde8e8] p-4 font-semibold text-[#8a1c1c]">That did not go through. Please try again.</p> : null}
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display font-semibold text-xl">Owner claims waiting ({claims.length})</h2>
+        {claims.length === 0 ? <p className="text-muted">Nothing waiting.</p> : null}
+        {claims.map((c) => (
+          <form key={c.id} action={decideClaim} className="rounded-xl border border-line p-4 flex flex-col gap-2">
+            <input type="hidden" name="id" value={c.id} />
+            <input type="hidden" name="slug" value={c.slug} />
+            <Link href={`/restaurants/${c.slug}`} className="font-display font-semibold text-lg text-brand underline">{c.restaurant}</Link>
+            <p>{c.contact_name} ({c.role}) · {c.contact_phone} · {c.email ?? "no email"}</p>
+            <p className="text-sm text-muted">Phone on the listing: {c.listed_phone ?? "none"}. Call the restaurant to confirm this person works there before approving. Filed {c.created_at.slice(0, 10)}.</p>
+            <div className="flex gap-2">
+              <button name="decision" value="approve" className={yes}>Approve</button>
+              <button name="decision" value="reject" className={no}>Reject</button>
+            </div>
+          </form>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display font-semibold text-xl">Reviews waiting ({reviews.length})</h2>
+        {reviews.length === 0 ? <p className="text-muted">Nothing waiting.</p> : null}
+        {reviews.map((v) => (
+          <form key={v.id} action={decideReview} className="rounded-xl border border-line p-4 flex flex-col gap-2">
+            <input type="hidden" name="id" value={v.id} />
+            <input type="hidden" name="slug" value={v.slug} />
+            <Link href={`/restaurants/${v.slug}`} className="font-display font-semibold text-lg text-brand underline">{v.restaurant}</Link>
+            <div className="flex flex-wrap items-center gap-x-3"><Stars value={v.rating} size={18} /><span className="font-semibold">{v.title ?? ""}</span></div>
+            <p className="whitespace-pre-line">{v.body}</p>
+            <p className="text-sm text-muted">{v.author_name} · {v.author_email}{v.visited ? ` · visited ${v.visited}` : ""} · sent {v.created_at.slice(0, 10)}</p>
+            <div className="flex gap-2">
+              <button name="decision" value="approve" className={yes}>Publish</button>
+              <button name="decision" value="reject" className={no}>Reject</button>
+            </div>
+          </form>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+export default function AdminPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-6 flex flex-col gap-5">
+      <h1 className="font-display font-extrabold text-3xl">Staff review queue</h1>
+      <Suspense fallback={<p>Loading…</p>}>
+        <Queue searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}

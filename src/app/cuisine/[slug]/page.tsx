@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ListingPage from "../../../components/ListingPage";
 import { CUISINES } from "../../../data/seed";
-import { getOpenRestaurants } from "../../../lib/data";
+import { getOpenRestaurants, getStats } from "../../../lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const label = CUISINES[slug];
   if (!label) return {};
   return {
-    title: `${label} Restaurants in Branson, MO`,
-    description: `${label} restaurants in Branson and the lakes area, with hours, directions and free Branson coupons.`,
+    title: `${label} in Branson, MO: Restaurants, Reviews and Coupons`,
+    description: `${label} restaurants in Branson, Missouri and the lakes area, with diner reviews, hours, directions and free Branson dining coupons.`,
     alternates: { canonical: `/cuisine/${slug}` },
   };
 }
@@ -25,12 +25,19 @@ export default async function CuisinePage({ params }: Props) {
   const { slug } = await params;
   const label = CUISINES[slug];
   if (!label) notFound();
-  const restaurants = (await getOpenRestaurants()).filter((r) => r.cuisines.includes(slug));
+  const [all, stats] = await Promise.all([getOpenRestaurants(), getStats()]);
+  const restaurants = all.filter((r) => r.cuisines.includes(slug));
+  const towns = new Set(restaurants.map((r) => r.town)).size;
   return (
     <ListingPage
       title={`${label} in Branson`}
-      intro={`${label} restaurants in Branson and the surrounding lake towns.`}
+      intro={[
+        `${restaurants.length} ${label.toLowerCase()} ${restaurants.length === 1 ? "place" : "places"} in Branson and the surrounding lake towns${towns > 1 ? `, across ${towns} communities` : ""}. Open a restaurant for its hours, directions, photos and diner reviews.`,
+        "Before you go, request free Branson coupons for dining, shows and attractions.",
+      ]}
       restaurants={restaurants}
+      stats={stats}
+      from={`cuisine-${slug}`}
     />
   );
 }

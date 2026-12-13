@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "For Restaurants: Claim Your Free Page",
-  description: "Branson-area restaurants can claim their DineBranson page free and keep hours, description and offers current.",
+  description: "Branson-area restaurants can claim their DineBranson page free, update address, phone, hours, photos and offers, and reply to diner reviews.",
   alternates: { canonical: "/for-restaurants" },
 };
 
@@ -11,7 +11,7 @@ const steps = [
   ["Find your page", "Search for your restaurant. If it is missing, call us and we will add it."],
   ["Sign in by email", "No password. We send a sign-in link to your inbox."],
   ["Get verified", "We call the restaurant's listed number to confirm you work there."],
-  ["Keep it current", "Update your description, phone, website, hours and one offer whenever you like."],
+  ["Keep it current", "Update your address, phone numbers, hours, description, menu link and offer, add photos, and reply to reviews whenever you like."],
 ];
 
 export default function ForRestaurants() {
