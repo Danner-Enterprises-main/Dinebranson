@@ -35,7 +35,7 @@ async function Drafts({ searchParams }: { searchParams: Promise<Record<string, s
         <form action={importDrafts} className="rounded-xl border border-line p-5 flex flex-col gap-3">
           <h2 className="font-display font-semibold text-xl">Load the restaurant data pull</h2>
           <p>
-            {bundle.new.length} restaurants, cafes and bars in Branson, Branson West, Kimberling City, Indian Point, Hollister and Ridgedale,
+            {bundle.new.length} restaurants, cafes and bars across Branson and the ten surrounding towns the site covers,
             from Overture Maps open data (release {bundle.release}, pulled {bundle.pulled}). They load as hidden drafts: nothing shows on the site until you publish it here.
             The same step fills in missing addresses, phones and websites on {bundle.enrich.length} listings already on the site.
           </p>
