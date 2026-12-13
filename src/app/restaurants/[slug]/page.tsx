@@ -213,6 +213,7 @@ export default async function RestaurantPage({ params }: Props) {
       ) : null}
 
       <CouponBand from="restaurant-bottom" />
+      <p className="text-sm text-muted">Something wrong on this page? <Link href={`/contact?about=${r.slug}`} className="underline">Report a problem with this listing</Link>.</p>
     </div>
   );
 }

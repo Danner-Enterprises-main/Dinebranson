@@ -68,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/reviews" className="py-2 underline">Restaurant reviews</Link>
               <Link href="/guides" className="py-2 underline">Dining guides</Link>
               <Link href="/for-restaurants" className="py-2 underline">For restaurants</Link>
+              <Link href="/contact" className="py-2 underline">Contact</Link>
               <Link href="/terms" className="py-2 underline">Terms</Link>
               <Link href="/privacy" className="py-2 underline">Privacy</Link>
               <a href={TEL} data-track="phone_click" data-track-item="footer" className="py-2 underline">{PHONE}</a>

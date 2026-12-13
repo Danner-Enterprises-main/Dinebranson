@@ -4,12 +4,16 @@ import { Suspense } from "react";
 import LoginForm from "../../components/LoginForm";
 import { Stars } from "../../components/ui";
 import { supabaseServer } from "../../lib/supabase/server";
-import { decideClaim, decideReview } from "./actions";
+import { closeMessage, decideClaim, decideReview } from "./actions";
 
-export const metadata: Metadata = { title: "Staff review queue", robots: { index: false } };
+export const metadata: Metadata = { title: "Staff inbox", robots: { index: false } };
 
 type ClaimItem = { id: string; restaurant: string; slug: string; listed_phone: string | null; contact_name: string; contact_phone: string; role: string; email: string | null; created_at: string };
 type ReviewItem = { id: string; restaurant: string; slug: string; rating: number; title: string | null; body: string; author_name: string; author_email: string; visited: string | null; created_at: string };
+
+type MessageItem = { id: string; kind: string; restaurant: string | null; slug: string | null; name: string; email: string; body: string; created_at: string };
+type HandledItem = { id: string; kind: string; restaurant: string | null; name: string; email: string; body: string; staff_reply: string | null; handled_by: string | null; handled_at: string };
+const KIND: Record<string, string> = { contact: "General question", listing_problem: "Listing problem", owner: "Restaurant owner" };
 
 const yes = "min-h-11 px-4 rounded-[10px] bg-go text-white font-semibold hover:bg-go-dark";
 const no = "min-h-11 px-4 rounded-[10px] border-2 border-[#8a1c1c] text-[#8a1c1c] font-semibold bg-white";
@@ -24,12 +28,36 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
   if (error || !data) {
     return <p className="rounded-xl bg-sand p-4">{auth.user.email} is not on the staff list. <Link href="/portal" className="text-brand underline font-semibold">Go to the owner portal</Link>.</p>;
   }
-  const { claims, reviews } = data as { claims: ClaimItem[]; reviews: ReviewItem[] };
+  const { claims, reviews, messages = [], handled = [] } = data as { claims: ClaimItem[]; reviews: ReviewItem[]; messages?: MessageItem[]; handled?: HandledItem[] };
 
   return (
     <div className="flex flex-col gap-8">
       {sp.done === "1" ? <p role="status" className="rounded-xl bg-[#eaf5ee] p-4 font-semibold text-go-dark">Done.</p> : null}
       {sp.done === "0" ? <p role="alert" className="rounded-xl bg-[#fde8e8] p-4 font-semibold text-[#8a1c1c]">That did not go through. Please try again.</p> : null}
+
+      <p className="text-muted">Signed in as {auth.user.email}. Waiting now: {messages.length} message{messages.length === 1 ? "" : "s"}, {claims.length} claim{claims.length === 1 ? "" : "s"}, {reviews.length} review{reviews.length === 1 ? "" : "s"}.</p>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display font-semibold text-xl">Messages waiting ({messages.length})</h2>
+        {messages.length === 0 ? <p className="text-muted">Nothing waiting.</p> : null}
+        {messages.map((m) => (
+          <form key={m.id} action={closeMessage} className="rounded-xl border border-line p-4 flex flex-col gap-2">
+            <input type="hidden" name="id" value={m.id} />
+            <input type="hidden" name="email" value={m.email} />
+            <input type="hidden" name="body" value={m.body} />
+            <p className="font-semibold">{KIND[m.kind] ?? m.kind}{m.restaurant && m.slug ? <> · <Link href={`/restaurants/${m.slug}`} className="text-brand underline">{m.restaurant}</Link></> : null}</p>
+            <p className="whitespace-pre-line">{m.body}</p>
+            <p className="text-sm text-muted">{m.name} · {m.email} · sent {m.created_at.slice(0, 10)}</p>
+            <label className="flex flex-col gap-1.5 font-semibold text-sm">Reply (emailed to them from DineBranson)
+              <textarea name="reply" rows={3} maxLength={3000} className="rounded-[10px] border-2 border-[#b8b8b8] px-3 py-2.5 text-base w-full font-normal" />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button name="decision" value="reply" className={yes}>Send reply and close</button>
+              <button name="decision" value="close" className="min-h-11 px-4 rounded-[10px] border-2 border-line font-semibold bg-white">Close without replying</button>
+            </div>
+          </form>
+        ))}
+      </section>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-display font-semibold text-xl">Owner claims waiting ({claims.length})</h2>
@@ -71,6 +99,20 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
           </form>
         ))}
       </section>
+
+      {handled.length ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display font-semibold text-xl">Recently handled messages</h2>
+          {handled.map((m) => (
+            <div key={m.id} className="rounded-xl bg-sand p-4 flex flex-col gap-1.5 text-[15px]">
+              <p className="font-semibold">{KIND[m.kind] ?? m.kind}{m.restaurant ? ` · ${m.restaurant}` : ""} · {m.name} ({m.email})</p>
+              <p className="whitespace-pre-line">{m.body}</p>
+              <p className="whitespace-pre-line"><span className="font-semibold">{m.staff_reply ? "Reply: " : "Closed without a reply"}</span>{m.staff_reply ?? ""}</p>
+              <p className="text-sm text-muted">{m.handled_by ?? "staff"} · {m.handled_at.slice(0, 10)}</p>
+            </div>
+          ))}
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -78,7 +120,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
 export default function AdminPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 flex flex-col gap-5">
-      <h1 className="font-display font-extrabold text-3xl">Staff review queue</h1>
+      <h1 className="font-display font-extrabold text-3xl">Staff inbox</h1>
       <Suspense fallback={<p>Loading…</p>}>
         <Queue searchParams={searchParams} />
       </Suspense>

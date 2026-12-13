@@ -62,7 +62,7 @@ async function Portal({ searchParams }: { searchParams: Promise<Record<string, s
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted">Signed in as {auth.user.email}</p>
         <div className="flex gap-2">
-          {staff ? <Link href="/admin" className="min-h-11 px-4 flex items-center rounded-[10px] bg-char text-white font-medium">Staff review queue</Link> : null}
+          {staff ? <Link href="/admin" className="min-h-11 px-4 flex items-center rounded-[10px] bg-char text-white font-medium">Staff inbox</Link> : null}
           <form action={signOut}><button className="min-h-11 px-4 rounded-[10px] border-2 border-line font-medium">Sign out</button></form>
         </div>
       </div>
@@ -175,7 +175,7 @@ async function Portal({ searchParams }: { searchParams: Promise<Record<string, s
                 <input name="offer" maxLength={160} defaultValue={r.offer ?? ""} placeholder="Example: Kids eat free on Tuesdays" className={field} />
               </label>
 
-              <p className="text-sm text-muted">To change your restaurant&apos;s name or food category, call (888) 995-8717.</p>
+              <p className="text-sm text-muted">To change your restaurant&apos;s name or food category, or to ask us anything, <Link href={`/contact?about=${r.slug}&kind=owner`} className="text-brand underline font-semibold">message the DineBranson team</Link>.</p>
               <button type="submit" className="self-start min-h-12 px-6 rounded-[10px] bg-go text-white font-semibold hover:bg-go-dark">Save changes</button>
             </form>
 

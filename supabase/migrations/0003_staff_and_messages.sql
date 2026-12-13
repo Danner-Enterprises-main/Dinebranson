@@ -1,0 +1,4 @@
+-- Staff list, and the site message inbox (contact form, listing problem reports, owner questions).
+-- Applied to the live database on Dec 13, 2026. See the Supabase migration "staff_and_messages" for the full SQL:
+-- table public.messages; functions submit_message(jsonb), staff_close_message(uuid, text); staff_queue() now also
+-- returns open and recently handled messages. Staff rows: emily.keen, andy.lyons, tony.deckard, drew.callison @dannerenterprises.com.

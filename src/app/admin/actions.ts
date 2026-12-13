@@ -56,3 +56,24 @@ export async function decideClaim(formData: FormData) {
   }
   redirect(`/admin?done=${error ? "0" : "1"}`);
 }
+
+export async function closeMessage(formData: FormData) {
+  const supabase = await supabaseServer();
+  if (!supabase) return;
+  const send = formData.get("decision") === "reply";
+  const reply = send ? String(formData.get("reply") ?? "").trim().slice(0, 3000) : "";
+  if (send && reply.length < 2) redirect("/admin?done=0");
+  const { error } = await supabase.rpc("staff_close_message", { p_id: String(formData.get("id") ?? ""), p_reply: reply });
+  if (!error && reply) {
+    await sendEmail({
+      to: String(formData.get("email") ?? ""),
+      subject: "Reply from DineBranson",
+      heading: "Reply from DineBranson",
+      lines: [
+        ...reply.split(/\n{2,}/).map((p) => esc(p).replace(/\n/g, "<br>")),
+        `<span style="color:#4a4a4a;font-size:14px">Your message: ${esc(String(formData.get("body") ?? "").slice(0, 600))}</span>`,
+      ],
+    });
+  }
+  redirect(`/admin?done=${error ? "0" : "1"}`);
+}

@@ -4,8 +4,13 @@
 const FROM = process.env.EMAIL_FROM ?? "DineBranson <hello@team.dinebranson.com>";
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
 
+const REPLY_TO = process.env.EMAIL_REPLY_TO ?? "marketing@dannerenterprises.com";
+// Who gets "new claim / review / message" alerts. Override with STAFF_NOTIFY_EMAIL (comma-separated).
+const STAFF_DEFAULT =
+  "marketing@dannerenterprises.com,emily.keen@dannerenterprises.com,andy.lyons@dannerenterprises.com,tony.deckard@dannerenterprises.com,drew.callison@dannerenterprises.com";
+
 export const staffInbox = () =>
-  (process.env.STAFF_NOTIFY_EMAIL ?? "").split(",").map((s) => s.trim()).filter((s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s));
+  (process.env.STAFF_NOTIFY_EMAIL ?? STAFF_DEFAULT).split(",").map((s) => s.trim()).filter((s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s));
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 export const siteUrl = (path: string) => `${SITE}${path}`;
@@ -35,7 +40,7 @@ export async function sendEmail(m: Mail): Promise<boolean> {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: FROM, to, subject: m.subject, html: layout(m),
+        from: FROM, to, reply_to: REPLY_TO, subject: m.subject, html: layout(m),
         text: [m.heading, ...m.lines.map((l) => l.replace(/<[^>]+>/g, "")), m.button ? `${m.button.label}: ${m.button.url}` : ""].filter(Boolean).join("\n\n"),
       }),
     });
