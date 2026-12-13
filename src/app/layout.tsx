@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
+import Script from "next/script";
+import Tracker from "../components/Tracker";
 import "./globals.css";
 
 const inter = localFont({ src: "../fonts/inter-latin-wght-normal.woff2", weight: "100 900", variable: "--font-inter", display: "swap" });
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#a90329", width: "device-width", initialScale: 1 };
 
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-ML4WVP";
 const PHONE = "(888) 995-8717";
 const TEL = "tel:8889958717";
 
@@ -26,6 +29,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${archivo.variable}`}>
       <body className="min-h-screen flex flex-col">
+        <Script id="gtm" strategy="afterInteractive">
+          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
+        </Script>
+        <noscript>
+          <iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} />
+        </noscript>
+        <Tracker />
         <header className="bg-brand text-white">
           <div className="mx-auto max-w-6xl px-4 py-2.5 flex items-center justify-between gap-3">
             <Link href="/" aria-label="DineBranson home" className="shrink-0">
@@ -34,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav aria-label="Main" className="flex items-center gap-1 sm:gap-5 text-[15px] font-medium">
               <Link href="/restaurants" className="hidden sm:block py-3 hover:underline">Restaurants</Link>
               <Link href="/for-restaurants" className="hidden md:block py-3 hover:underline">For restaurants</Link>
-              <a href={TEL} className="hidden md:block py-3 hover:underline">{PHONE}</a>
+              <a href={TEL} data-track="phone_click" data-track-item="header" className="hidden md:block py-3 hover:underline">{PHONE}</a>
               <Link href="/restaurants" className="sm:hidden px-2 py-3 text-sm">Restaurants</Link>
               <Link href="/coupons" className="rounded-full bg-white text-brand font-semibold px-3.5 sm:px-4 py-3 text-sm sm:text-[15px] whitespace-nowrap hover:bg-sand">
                 Free coupons
@@ -56,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/for-restaurants" className="py-2 underline">For restaurants</Link>
               <Link href="/terms" className="py-2 underline">Terms</Link>
               <Link href="/privacy" className="py-2 underline">Privacy</Link>
-              <a href={TEL} className="py-2 underline">{PHONE}</a>
+              <a href={TEL} data-track="phone_click" data-track-item="footer" className="py-2 underline">{PHONE}</a>
             </nav>
             <p>© DineBranson.com, a Save on Branson site.</p>
           </div>

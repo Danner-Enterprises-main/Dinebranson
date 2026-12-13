@@ -13,7 +13,7 @@ export default function CouponsPage() {
       <CouponForm />
       <p className="mt-6 text-center text-sm text-muted">
         Prefer to talk? Call a coupon expert at{" "}
-        <a href="tel:8889958717" className="text-brand font-semibold underline">(888) 995-8717</a>.
+        <a href="tel:8889958717" data-track="phone_click" data-track-item="coupons" className="text-brand font-semibold underline">(888) 995-8717</a>.
       </p>
     </div>
   );

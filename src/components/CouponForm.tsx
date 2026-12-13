@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { saveLead, type LeadPayload } from "../app/coupons/actions";
+import { track } from "../lib/track";
 
 export const CONSENT_TEXT =
   "I agree to receive promotional calls and texts from Branson Internet Ventures, LLC dba Save on Branson at this number, including by autodialer or prerecorded voice. Consent is not required to purchase. Msg and data rates may apply. Reply STOP to opt out.";
@@ -37,6 +38,7 @@ function Chips({ legend, options, value, onPick, cols }: { legend: string; optio
 
 export default function CouponForm() {
   const idRef = useRef<string>("");
+  const partialSent = useRef(false);
   const [step, setStep] = useState(1);
   const [when, setWhen] = useState("");
   const [party, setParty] = useState("");
@@ -76,6 +78,10 @@ export default function CouponForm() {
   // Save what we have as soon as there is a way to reach the person.
   function savePartial() {
     if (!phoneOk && !emailOk) return;
+    if (!partialSent.current) {
+      partialSent.current = true;
+      track("coupon_partial_lead", { lead_id: leadId() });
+    }
     void saveLead(leadId(), { ...base(), status: "partial", first_name: first || undefined, phone: phoneOk ? phone : undefined, email: emailOk ? email : undefined });
   }
 
@@ -97,11 +103,22 @@ export default function CouponForm() {
       setError("We could not save that. Please try again, or call (888) 995-8717.");
       return;
     }
+    // Conversion event for Tag Manager. user_data feeds enhanced conversions; ad platforms hash it before sending.
+    track("generate_lead", {
+      lead_id: leadId(),
+      form_name: "coupon_request",
+      when_coming: when || undefined,
+      party_size: party || undefined,
+      senior: senior || undefined,
+      sms_consent: consent,
+      user_data: { email: email.trim().toLowerCase(), phone_number: "+1" + phone.replace(/\D/g, "").slice(-10) },
+    });
     setStep(3);
     window.scrollTo({ top: 0 });
   }
 
   function extra(next: { stay?: string; plan?: string[]; member?: string[] }) {
+    track("coupon_extra_answer", { lead_id: leadId(), question: Object.keys(next)[0] });
     void saveLead(leadId(), { extras: { stay: next.stay ?? stay, plan: next.plan ?? plan, member: next.member ?? member } });
   }
   const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -183,7 +200,7 @@ export default function CouponForm() {
       <Chips legend="When are you coming?" options={WHEN} value={when} onPick={setWhen} cols="grid grid-cols-2 gap-2" />
       <Chips legend="How many people?" options={PARTY} value={party} onPick={setParty} cols="grid grid-cols-4 gap-2" />
       <Chips legend="Anyone in your group 50 or older?" options={YESNO} value={senior} onPick={setSenior} cols="grid grid-cols-2 gap-2" />
-      <button type="button" onClick={() => { setStep(2); window.scrollTo({ top: 0 }); }} className={go}>Continue</button>
+      <button type="button" onClick={() => { track("coupon_step_complete", { step: 1, when_coming: when || undefined, party_size: party || undefined, senior: senior || undefined }); setStep(2); window.scrollTo({ top: 0 }); }} className={go}>Continue</button>
       <p className="text-[13px] text-[#595959] text-center">Free. No payment. Takes under a minute.</p>
     </div>
   );

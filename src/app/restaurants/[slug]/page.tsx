@@ -64,14 +64,16 @@ export default async function RestaurantPage({ params }: Props) {
         </p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {r.phone ? <a href={`tel:${r.phone.replace(/[^0-9+]/g, "")}`} className={`${btn} bg-brand text-white hover:bg-brand-dark`}>Call</a> : null}
+          {r.phone ? <a href={`tel:${r.phone.replace(/[^0-9+]/g, "")}`} data-track="listing_call" data-track-item={r.slug} className={`${btn} bg-brand text-white hover:bg-brand-dark`}>Call</a> : null}
           <a
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${r.address ?? town + " MO"}`)}`}
+            data-track="listing_directions"
+            data-track-item={r.slug}
             className={`${btn} border-2 border-brand text-brand hover:bg-sand`}
           >
             Directions
           </a>
-          {r.website ? <a href={r.website} rel="noopener" className={`${btn} border-2 border-brand text-brand hover:bg-sand`}>Website</a> : null}
+          {r.website ? <a href={r.website} rel="noopener" data-track="listing_website" data-track-item={r.slug} className={`${btn} border-2 border-brand text-brand hover:bg-sand`}>Website</a> : null}
         </div>
       )}
 
@@ -92,7 +94,7 @@ export default async function RestaurantPage({ params }: Props) {
       {!r.claimed && r.status !== "closed" ? (
         <div className="rounded-xl border border-line p-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-muted">Own or manage {r.name}?</p>
-          <Link href={`/claim/${r.slug}`} className="py-3 font-semibold text-brand underline">Claim this page free</Link>
+          <Link href={`/claim/${r.slug}`} data-track="claim_start" data-track-item={r.slug} className="py-3 font-semibold text-brand underline">Claim this page free</Link>
         </div>
       ) : null}
 
