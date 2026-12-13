@@ -39,7 +39,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
 
       <div className="flex flex-wrap gap-2">
         <Link href="/admin/drafts" className="self-start min-h-11 px-4 flex items-center rounded-[10px] bg-char text-white font-medium">Draft listings to review</Link>
-        <Link href="/admin/listings" className="min-h-11 px-4 flex items-center rounded-[10px] bg-char text-white font-medium">Manage listings and picks</Link>
+        <Link href="/admin/listings" className="min-h-11 px-4 flex items-center rounded-[10px] bg-char text-white font-medium">Manage listings and Staff Top Picks</Link>
       </div>
 
       <section className="flex flex-col gap-3">

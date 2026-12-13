@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { CUISINES, FEATURES, TOWNS } from "../../../data/seed";
 import { getAllPhotos, getAllRestaurants, getAllReviews, getRestaurant, getStats } from "../../../lib/data";
 import { hoursRows, hoursSchema } from "../../../lib/hours";
-import { CouponBand, RatingLine, RestaurantCard, VerifiedBadge, cuisineLine } from "../../../components/ui";
+import { CouponBand, RatingLine, RestaurantCard, cuisineLine } from "../../../components/ui";
 import ReviewForm from "../../../components/ReviewForm";
 import ReviewList from "../../../components/ReviewList";
 import ShareButton from "../../../components/ShareButton";
+import { Badges, FeatureChip } from "../../../components/badges";
 
 type Props = { params: Promise<{ slug: string }> };
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
@@ -105,14 +106,11 @@ export default async function RestaurantPage({ params }: Props) {
         <h1 className="font-display font-extrabold text-3xl sm:text-4xl leading-tight">{r.name}</h1>
         <p className="text-muted">{cuisineLine(r)}{r.price ? ` · ${r.price}` : ""}</p>
         {st ? <a href="#reviews" className="self-start"><RatingLine stats={st} /></a> : null}
+        {r.pick && r.pickNote ? <p className="rounded-lg bg-[#fff4cc] px-3 py-2 text-[15px]"><strong>Why our staff picked it:</strong> {r.pickNote}</p> : null}
+        {r.claimed ? <p className="text-sm text-muted">Verified: this page is managed by the restaurant.</p> : null}
         <div className="flex flex-wrap gap-2 text-[13px] font-semibold">
           {r.status === "closed" ? <span className="rounded-md bg-[#fde8e8] text-[#8a1c1c] px-2 py-1">Reported closed</span> : null}
-          {r.claimed ? (
-            <span className="rounded-lg bg-[#eaf5ee] px-3 py-2 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <VerifiedBadge size="lg" />
-              <span className="font-normal text-sm text-ink">This page is managed by the restaurant.</span>
-            </span>
-          ) : null}
+          <Badges pick={r.pick} claimed={r.claimed} stats={st} size="lg" />
         </div>
       </div>
 
@@ -154,7 +152,7 @@ export default async function RestaurantPage({ params }: Props) {
 
       {feats.length ? (
         <ul className="flex flex-wrap gap-2" aria-label="Features">
-          {feats.map((f) => <li key={f} className="rounded-full bg-sand px-3 py-1.5 text-sm font-medium">{f}</li>)}
+          {(r.features ?? []).filter((f) => FEATURES[f]).map((f) => <FeatureChip key={f} slug={f} label={FEATURES[f]} />)}
         </ul>
       ) : null}
 

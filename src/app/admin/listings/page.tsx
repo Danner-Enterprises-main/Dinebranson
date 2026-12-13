@@ -51,7 +51,7 @@ async function Manage({ searchParams }: { searchParams: Promise<Record<string, s
       </form>
 
       <p className="text-muted">
-        {q ? `${rows.length} result${rows.length === 1 ? "" : "s"}${rows.length === 60 ? " (first 60 shown)" : ""}.` : `Showing the ${rows.length} current Bite List picks. Search to edit any listing.`}
+        {q ? `${rows.length} result${rows.length === 1 ? "" : "s"}${rows.length === 60 ? " (first 60 shown)" : ""}.` : `Showing the ${rows.length} current Staff Top Picks. Search to edit any listing.`}
       </p>
 
       {rows.map((r) => (
@@ -89,7 +89,7 @@ async function Manage({ searchParams }: { searchParams: Promise<Record<string, s
           </fieldset>
           <div className="rounded-lg bg-sand p-3 flex flex-col gap-2">
             <label className="flex items-center gap-2 font-semibold">
-              <input type="checkbox" name="pick" defaultChecked={r.pick} className="size-5" /> Bite List pick
+              <input type="checkbox" name="pick" defaultChecked={r.pick} className="size-5" /> Staff Top Pick
             </label>
             <label className="flex flex-col gap-1.5 font-semibold text-sm">Why it is a pick (one line shown to visitors)
               <input name="pick_note" defaultValue={r.pick_note ?? ""} maxLength={160} placeholder="Example: The catfish and the lake view at sunset" className={`${field} bg-white`} />

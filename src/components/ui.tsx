@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CUISINES, TOWNS, type Restaurant } from "../data/seed";
 import type { Stats } from "../lib/data";
+import { Badges } from "./badges";
 
 export function CouponBand({ compact = false, from }: { compact?: boolean; from?: string }) {
   return (
@@ -78,8 +79,7 @@ export function RestaurantCard({ r, stats }: { r: Restaurant; stats?: Stats }) {
     >
       {r.featured ? <span className="text-xs font-semibold tracking-wide text-[#595959]">SPONSORED</span> : null}
       <span className="font-display font-semibold text-lg leading-snug">{r.name}</span>
-      {r.claimed ? <VerifiedBadge /> : null}
-      {r.pick ? <span className="self-start rounded-full bg-[#fff3cd] text-[#7a5200] px-2 py-0.5 text-xs font-semibold">Bite List pick</span> : null}
+      <Badges pick={r.pick} claimed={r.claimed} stats={stats} />
       <span className="text-sm text-muted">{cuisineLine(r)}{r.price ? ` · ${r.price}` : ""}</span>
       <RatingLine stats={stats} />
       {r.offer ? <span className="text-sm font-semibold text-go-dark">Offer: {r.offer}</span> : null}

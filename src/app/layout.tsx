@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav aria-label="Main" className="flex items-center gap-1 sm:gap-5 text-[15px] font-medium">
               <Link href="/restaurants" className="hidden sm:block py-3 hover:underline">Restaurants</Link>
-              <Link href="/best" className="hidden sm:block py-3 hover:underline">Best picks</Link>
+              <Link href="/best" className="hidden sm:block py-3 hover:underline">Top picks</Link>
               <Link href="/dinner-shows" className="hidden md:block py-3 hover:underline">Dinner shows</Link>
               <Link href="/reviews" className="hidden sm:block py-3 hover:underline">Reviews</Link>
               <Link href="/guides" className="hidden lg:block py-3 hover:underline">Guides</Link>
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1">
               <Link href="/restaurants" className="py-2 underline">Restaurants</Link>
               <Link href="/coupons" className="py-2 underline">Free coupons</Link>
-              <Link href="/best" className="py-2 underline">The Bite List</Link>
+              <Link href="/best" className="py-2 underline">Staff Top Picks</Link>
               <Link href="/dinner-shows" className="py-2 underline">Dinner shows</Link>
               <Link href="/reviews" className="py-2 underline">Restaurant reviews</Link>
               <Link href="/guides" className="py-2 underline">Dining guides</Link>
