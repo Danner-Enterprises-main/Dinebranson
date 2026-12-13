@@ -7,7 +7,7 @@ import { getOpenRestaurants, getStats } from "../../../lib/data";
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return Object.keys(CUISINES).map((slug) => ({ slug }));
+  return Object.keys(CUISINES).filter((slug) => slug !== "dinner-show").map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

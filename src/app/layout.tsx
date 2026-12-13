@@ -43,10 +43,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav aria-label="Main" className="flex items-center gap-1 sm:gap-5 text-[15px] font-medium">
               <Link href="/restaurants" className="hidden sm:block py-3 hover:underline">Restaurants</Link>
+              <Link href="/best" className="hidden sm:block py-3 hover:underline">Best picks</Link>
+              <Link href="/dinner-shows" className="hidden md:block py-3 hover:underline">Dinner shows</Link>
               <Link href="/reviews" className="hidden sm:block py-3 hover:underline">Reviews</Link>
               <Link href="/guides" className="hidden lg:block py-3 hover:underline">Guides</Link>
-              <Link href="/for-restaurants" className="hidden md:block py-3 hover:underline">For restaurants</Link>
-              <a href={TEL} data-track="phone_click" data-track-item="header" className="hidden md:block py-3 hover:underline">{PHONE}</a>
+              <Link href="/for-restaurants" className="hidden lg:block py-3 hover:underline">For restaurants</Link>
+              <a href={TEL} data-track="phone_click" data-track-item="header" className="hidden xl:block py-3 hover:underline">{PHONE}</a>
               <Link href="/restaurants" className="sm:hidden px-2 py-3 text-sm">Restaurants</Link>
               <Link href="/coupons" className="rounded-full bg-white text-brand font-semibold px-3.5 sm:px-4 py-3 text-sm sm:text-[15px] whitespace-nowrap hover:bg-sand">
                 Free coupons
@@ -65,6 +67,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1">
               <Link href="/restaurants" className="py-2 underline">Restaurants</Link>
               <Link href="/coupons" className="py-2 underline">Free coupons</Link>
+              <Link href="/best" className="py-2 underline">The Bite List</Link>
+              <Link href="/dinner-shows" className="py-2 underline">Dinner shows</Link>
               <Link href="/reviews" className="py-2 underline">Restaurant reviews</Link>
               <Link href="/guides" className="py-2 underline">Dining guides</Link>
               <Link href="/for-restaurants" className="py-2 underline">For restaurants</Link>

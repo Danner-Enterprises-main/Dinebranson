@@ -8,6 +8,7 @@ import { ChipLink, CouponBand, RestaurantCard } from "../components/ui";
 export default async function Home() {
   const [restaurants, reviews, stats] = await Promise.all([getOpenRestaurants(), getAllReviews(), getStats()]);
   const names = Object.fromEntries(restaurants.map((r) => [r.id, { name: r.name, slug: r.slug }]));
+  const picks = restaurants.filter((r) => r.pick);
   const latest = reviews.filter((v) => names[v.restaurantId]).slice(0, 3);
   const siteLd = {
     "@context": "https://schema.org",
@@ -21,7 +22,7 @@ export default async function Home() {
     },
   };
   const featured = restaurants.filter((r) => r.featured).slice(0, 6);
-  const shown = featured.length ? featured : restaurants.slice(0, 6);
+  const shown = featured.length ? featured : picks.length ? picks.slice(0, 6) : restaurants.filter((r) => !r.cuisines.includes("fast-food")).slice(0, 6);
   const towns = Object.entries(TOWNS).filter(([slug]) => restaurants.some((r) => r.town === slug));
 
   return (
@@ -65,7 +66,7 @@ export default async function Home() {
 
         <section aria-labelledby="feat" className="flex flex-col gap-3">
           <h2 id="feat" className="font-display font-semibold text-xl sm:text-2xl">
-            {featured.length ? "Featured restaurants" : "Restaurants"}
+            {featured.length ? "Featured restaurants" : picks.length ? "From the Bite List" : "Restaurants"}
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {shown.map((r) => <RestaurantCard key={r.slug} r={r} stats={stats[r.id]} />)}
@@ -84,6 +85,20 @@ export default async function Home() {
               </Link>
             ))}
           </div>
+        </section>
+
+        <section aria-labelledby="hl" className="grid sm:grid-cols-2 gap-3">
+          <h2 id="hl" className="sr-only">Start here</h2>
+          <Link href="/best" className="rounded-2xl border-2 border-[#e6c35c] bg-[#fffaf0] p-5 flex flex-col gap-1 hover:border-brand">
+            <span className="text-sm font-semibold tracking-wide uppercase text-brand">Our best picks</span>
+            <span className="font-display font-extrabold text-2xl">The Bite List</span>
+            <span className="text-muted">The short list of where to eat in Branson, by what you are hungry for.{picks.length ? ` ${picks.length} picks so far.` : ""}</span>
+          </Link>
+          <Link href="/dinner-shows" className="rounded-2xl bg-char text-white p-5 flex flex-col gap-1 hover:bg-black">
+            <span className="text-sm font-semibold tracking-wide uppercase text-[#f0c9d1]">Dinner and a show</span>
+            <span className="font-display font-extrabold text-2xl">Branson dinner shows</span>
+            <span className="text-[#e6e1dc]">Arena dinners, the showboat cruise, murder mysteries and chuckwagon suppers.</span>
+          </Link>
         </section>
 
         <section aria-labelledby="guides" className="flex flex-col gap-3">

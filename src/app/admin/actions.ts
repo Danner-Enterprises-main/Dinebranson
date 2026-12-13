@@ -1,6 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import cleanup from "../../data/import/cleanup-2026-12.json";
 import bundle from "../../data/import/overture-2026-12.json";
+import { CUISINES, TOWNS } from "../../data/seed";
 import { redirect } from "next/navigation";
 import { esc, sendEmail, siteUrl } from "../../lib/email";
 import { supabaseServer } from "../../lib/supabase/server";
@@ -98,4 +100,35 @@ export async function setDrafts(formData: FormData) {
   const { data, error } = await supabase.rpc("staff_set_drafts", { p_ids: ids, p_publish: publish });
   if (!error && publish) revalidatePath("/", "layout");
   redirect(error ? "/admin/drafts?done=0" : `/admin/drafts?${publish ? "published" : "removed"}=${data ?? 0}`);
+}
+
+/** One-time data cleanup: merges duplicate listings, removes non-restaurants, and applies the reviewed food types. Safe to run twice. */
+export async function applyCleanup() {
+  const supabase = await supabaseServer();
+  if (!supabase) return;
+  const { data, error } = await supabase.rpc("staff_apply_cleanup", { p: cleanup });
+  if (!error) revalidatePath("/", "layout");
+  const r = (data ?? {}) as Record<string, number>;
+  redirect(error ? "/admin/listings?done=0" : `/admin/listings?merged=${r.merged ?? 0}&removed=${r.removed ?? 0}&hidden=${r.hidden ?? 0}&recat=${r.recategorized ?? 0}`);
+}
+
+export async function editListing(formData: FormData) {
+  const supabase = await supabaseServer();
+  if (!supabase) return;
+  const q = String(formData.get("q") ?? "");
+  const town = String(formData.get("town") ?? "");
+  const status = String(formData.get("status") ?? "");
+  const { error } = await supabase.rpc("staff_edit", {
+    p_id: String(formData.get("id") ?? ""),
+    p: {
+      name: String(formData.get("name") ?? ""),
+      town: town in TOWNS ? town : "",
+      status: ["published", "hidden", "closed", "rejected"].includes(status) ? status : "",
+      cuisines: formData.getAll("cuisines").map(String).filter((c) => c in CUISINES),
+      pick: formData.get("pick") === "on",
+      pick_note: String(formData.get("pick_note") ?? ""),
+    },
+  });
+  if (!error) revalidatePath("/", "layout");
+  redirect(`/admin/listings?q=${encodeURIComponent(q)}&saved=${error ? "0" : "1"}`);
 }

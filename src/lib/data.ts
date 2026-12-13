@@ -28,6 +28,8 @@ type DbRow = {
   price: string | null;
   features: string[] | null;
   hours_json: HoursJson | null;
+  pick: boolean | null;
+  pick_note: string | null;
 };
 
 function fromDb(r: DbRow): Restaurant {
@@ -53,6 +55,8 @@ function fromDb(r: DbRow): Restaurant {
     price: r.price,
     features: r.features ?? [],
     hoursJson: r.hours_json,
+    pick: Boolean(r.pick),
+    pickNote: r.pick_note,
   };
 }
 
@@ -64,7 +68,7 @@ export async function getAllRestaurants(): Promise<Restaurant[]> {
   const supabase = createClient(url!, key!, { auth: { persistSession: false } });
   const { data, error } = await supabase
     .from("restaurants")
-    .select("id,old_id,slug,name,town,cuisines,status,description,phone,website,address,hours,offer,claimed,featured,zip,phone_alt,menu_url,price,features,hours_json")
+    .select("id,old_id,slug,name,town,cuisines,status,description,phone,website,address,hours,offer,claimed,featured,zip,phone_alt,menu_url,price,features,hours_json,pick,pick_note")
     .in("status", ["published", "closed"])
     .order("name");
   if (error || !data) return SEED;

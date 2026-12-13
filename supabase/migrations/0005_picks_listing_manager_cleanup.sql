@@ -1,0 +1,2 @@
+-- Applied Dec 13, 2026 as Supabase migration "picks_listing_manager_cleanup".
+-- Adds restaurants.pick and pick_note; staff-only functions staff_find(text), staff_edit(uuid, jsonb), staff_apply_cleanup(jsonb).

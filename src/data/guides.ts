@@ -79,8 +79,8 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
-    pick: { cuisines: ["breakfast", "cafe-bakery"] },
-    listTitle: "Breakfast spots, cafes and bakeries",
+    pick: { cuisines: ["breakfast", "coffee", "cafe-bakery"] },
+    listTitle: "Breakfast spots, coffee shops, cafes and bakeries",
     faq: [
       { q: "What time do breakfast restaurants get busy in Branson?", a: "The busiest window is roughly 8 to 9:30 in the morning, ahead of morning shows and theme park opening." },
       { q: "Are there coupons for breakfast in Branson?", a: "Free Branson coupons from DineBranson cover dining along with shows and attractions. Request them before your trip." },
@@ -111,8 +111,8 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
-    pick: { cuisines: ["american", "pizza-italian", "burgers-fast-food", "ice-cream-sweets"] },
-    listTitle: "American, pizza, burgers and ice cream",
+    pick: { cuisines: ["american", "pizza-italian", "burgers", "buffet", "ice-cream-sweets"] },
+    listTitle: "American, pizza, burgers, buffets and ice cream",
     faq: [
       { q: "What kinds of restaurants work best for families in Branson?", a: "American dining rooms, pizza and Italian restaurants and burger places handle kids and large groups most easily." },
       { q: "How do families save on meals in Branson?", a: "Make lunch the main meal out, eat dinner early, and use free Branson dining coupons." },
@@ -208,7 +208,7 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
-    pick: { cuisines: ["barbecue", "burgers-fast-food", "bar-grill"] },
+    pick: { cuisines: ["barbecue", "burgers", "bar-grill"] },
     listTitle: "Barbecue, burgers and bar and grills",
     faq: [
       { q: "Where can I eat late in Branson?", a: "Bar and grills are the most likely to serve food after evening shows. Hours vary by season, so check each restaurant's page." },
