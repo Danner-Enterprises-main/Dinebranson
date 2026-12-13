@@ -38,6 +38,8 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
           <form key={c.id} action={decideClaim} className="rounded-xl border border-line p-4 flex flex-col gap-2">
             <input type="hidden" name="id" value={c.id} />
             <input type="hidden" name="slug" value={c.slug} />
+            <input type="hidden" name="name" value={c.restaurant} />
+            <input type="hidden" name="email" value={c.email ?? ""} />
             <Link href={`/restaurants/${c.slug}`} className="font-display font-semibold text-lg text-brand underline">{c.restaurant}</Link>
             <p>{c.contact_name} ({c.role}) · {c.contact_phone} · {c.email ?? "no email"}</p>
             <p className="text-sm text-muted">Phone on the listing: {c.listed_phone ?? "none"}. Call the restaurant to confirm this person works there before approving. Filed {c.created_at.slice(0, 10)}.</p>
@@ -56,6 +58,8 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
           <form key={v.id} action={decideReview} className="rounded-xl border border-line p-4 flex flex-col gap-2">
             <input type="hidden" name="id" value={v.id} />
             <input type="hidden" name="slug" value={v.slug} />
+            <input type="hidden" name="name" value={v.restaurant} />
+            <input type="hidden" name="email" value={v.author_email} />
             <Link href={`/restaurants/${v.slug}`} className="font-display font-semibold text-lg text-brand underline">{v.restaurant}</Link>
             <div className="flex flex-wrap items-center gap-x-3"><Stars value={v.rating} size={18} /><span className="font-semibold">{v.title ?? ""}</span></div>
             <p className="whitespace-pre-line">{v.body}</p>

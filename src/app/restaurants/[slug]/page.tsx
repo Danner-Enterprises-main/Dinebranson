@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CUISINES, FEATURES, TOWNS } from "../../../data/seed";
 import { getAllPhotos, getAllRestaurants, getAllReviews, getRestaurant, getStats } from "../../../lib/data";
 import { hoursRows, hoursSchema } from "../../../lib/hours";
-import { CouponBand, RatingLine, RestaurantCard, cuisineLine } from "../../../components/ui";
+import { CouponBand, RatingLine, RestaurantCard, VerifiedBadge, cuisineLine } from "../../../components/ui";
 import ReviewForm from "../../../components/ReviewForm";
 import ReviewList from "../../../components/ReviewList";
 import ShareButton from "../../../components/ShareButton";
@@ -107,7 +107,12 @@ export default async function RestaurantPage({ params }: Props) {
         {st ? <a href="#reviews" className="self-start"><RatingLine stats={st} /></a> : null}
         <div className="flex flex-wrap gap-2 text-[13px] font-semibold">
           {r.status === "closed" ? <span className="rounded-md bg-[#fde8e8] text-[#8a1c1c] px-2 py-1">Reported closed</span> : null}
-          {r.claimed ? <span className="rounded-md bg-sand px-2 py-1">Claimed by owner</span> : null}
+          {r.claimed ? (
+            <span className="rounded-lg bg-[#eaf5ee] px-3 py-2 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <VerifiedBadge size="lg" />
+              <span className="font-normal text-sm text-ink">This page is managed by the restaurant.</span>
+            </span>
+          ) : null}
         </div>
       </div>
 

@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { FEATURES, PRICES, TOWNS, type DayKey, type HoursJson } from "../../data/seed";
+import { esc, sendEmail, siteUrl, staffInbox } from "../../lib/email";
 import { supabaseServer } from "../../lib/supabase/server";
 
 const clip = (v: FormDataEntryValue | null, max: number) => {
@@ -83,9 +84,33 @@ export async function fileClaim(formData: FormData) {
   const contact_phone = clip(formData.get("contact_phone"), 30);
   const role_at_restaurant = clip(formData.get("role_at_restaurant"), 80);
   if (!contact_name || !contact_phone || !role_at_restaurant) redirect(`/claim/${slug}?error=missing`);
-  const { data: r } = await supabase.from("restaurants").select("id").eq("slug", slug).maybeSingle();
+  const { data: r } = await supabase.from("restaurants").select("id,name").eq("slug", slug).maybeSingle();
   if (!r) redirect("/restaurants");
-  await supabase.from("claims").insert({ restaurant_id: r.id, user_id: auth.user.id, contact_name, contact_phone, role_at_restaurant });
+  const { error } = await supabase.from("claims").insert({ restaurant_id: r.id, user_id: auth.user.id, contact_name, contact_phone, role_at_restaurant });
+  if (!error) {
+    await Promise.all([
+      sendEmail({
+        to: staffInbox(),
+        subject: `New owner claim: ${r.name}`,
+        heading: "A restaurant claim is waiting",
+        lines: [
+          `<strong>${esc(r.name)}</strong>`,
+          `${esc(contact_name)} (${esc(role_at_restaurant)}) · ${esc(contact_phone)} · ${esc(auth.user.email ?? "")}`,
+          "Call the restaurant's listed number to confirm this person works there, then approve or reject.",
+        ],
+        button: { label: "Open the staff queue", url: siteUrl("/admin") },
+      }),
+      sendEmail({
+        to: auth.user.email ?? "",
+        subject: `We received your claim for ${r.name}`,
+        heading: "Your claim is in",
+        lines: [
+          `Thanks, ${esc(contact_name)}. We received your request to manage <strong>${esc(r.name)}</strong> on DineBranson.`,
+          "We verify every claim by calling the restaurant. You will get an email as soon as it is approved, usually within one business day.",
+        ],
+      }),
+    ]);
+  }
   redirect("/portal?claimed=1");
 }
 

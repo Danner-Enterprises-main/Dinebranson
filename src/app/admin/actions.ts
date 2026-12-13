@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { esc, sendEmail, siteUrl } from "../../lib/email";
 import { supabaseServer } from "../../lib/supabase/server";
 
 const slugOk = (s: string) => /^[a-z0-9-]+$/.test(s);
@@ -10,10 +11,20 @@ export async function decideReview(formData: FormData) {
   const supabase = await supabaseServer();
   if (!supabase) return;
   const slug = String(formData.get("slug") ?? "");
+  const name = String(formData.get("name") ?? "the restaurant").slice(0, 120);
   const { error } = await supabase.rpc("staff_decide_review", { p_id: String(formData.get("id") ?? ""), p_approve: formData.get("decision") === "approve" });
   if (!error && slugOk(slug)) {
     revalidatePath(`/restaurants/${slug}`);
     revalidatePath("/reviews");
+    if (formData.get("decision") === "approve") {
+      await sendEmail({
+        to: String(formData.get("email") ?? ""),
+        subject: `Your review of ${name} is live`,
+        heading: "Your review is published",
+        lines: [`Thank you for reviewing <strong>${esc(name)}</strong> on DineBranson. Your review is now helping other diners.`],
+        button: { label: "See your review", url: siteUrl(`/restaurants/${slug}#reviews`) },
+      });
+    }
   }
   redirect(`/admin?done=${error ? "0" : "1"}`);
 }
@@ -22,7 +33,26 @@ export async function decideClaim(formData: FormData) {
   const supabase = await supabaseServer();
   if (!supabase) return;
   const slug = String(formData.get("slug") ?? "");
+  const name = String(formData.get("name") ?? "the restaurant").slice(0, 120);
   const { error } = await supabase.rpc("staff_decide_claim", { p_id: String(formData.get("id") ?? ""), p_approve: formData.get("decision") === "approve" });
-  if (!error && slugOk(slug)) revalidatePath(`/restaurants/${slug}`);
+  if (!error && slugOk(slug)) {
+    revalidatePath(`/restaurants/${slug}`);
+    const approved = formData.get("decision") === "approve";
+    await sendEmail({
+      to: String(formData.get("email") ?? ""),
+      subject: approved ? `${name} is verified on DineBranson` : `About your claim for ${name}`,
+      heading: approved ? "You are verified" : "We could not verify your claim",
+      lines: approved
+        ? [
+            `Your claim for <strong>${esc(name)}</strong> is approved. The page now carries the Verified badge, which tells diners the information comes from the restaurant.`,
+            "Sign in to add photos, hours, your address and phone numbers, a menu link and a current offer, and to reply to reviews.",
+          ]
+        : [
+            `We were not able to confirm your connection to <strong>${esc(name)}</strong>.`,
+            "If this is a mistake, call us at (888) 995-8717 and we will sort it out.",
+          ],
+      button: approved ? { label: "Update your listing", url: siteUrl("/portal") } : undefined,
+    });
+  }
   redirect(`/admin?done=${error ? "0" : "1"}`);
 }

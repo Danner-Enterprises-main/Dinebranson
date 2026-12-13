@@ -57,6 +57,19 @@ export function RatingLine({ stats }: { stats?: Stats }) {
   );
 }
 
+export function VerifiedBadge({ size = "sm" }: { size?: "sm" | "lg" }) {
+  const px = size === "lg" ? 22 : 16;
+  return (
+    <span title="Verified: this listing is managed by the restaurant" className={`inline-flex items-center gap-1 font-semibold text-go-dark ${size === "lg" ? "text-base" : "text-xs"}`}>
+      <svg width={px} height={px} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+        <path fill="#17733a" d="M12 1.5l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 21.3l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z" />
+        <path fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M7.8 11.6l2.9 2.9 5.5-5.8" />
+      </svg>
+      Verified
+    </span>
+  );
+}
+
 export function RestaurantCard({ r, stats }: { r: Restaurant; stats?: Stats }) {
   return (
     <Link
@@ -65,6 +78,7 @@ export function RestaurantCard({ r, stats }: { r: Restaurant; stats?: Stats }) {
     >
       {r.featured ? <span className="text-xs font-semibold tracking-wide text-[#595959]">SPONSORED</span> : null}
       <span className="font-display font-semibold text-lg leading-snug">{r.name}</span>
+      {r.claimed ? <VerifiedBadge /> : null}
       <span className="text-sm text-muted">{cuisineLine(r)}{r.price ? ` · ${r.price}` : ""}</span>
       <RatingLine stats={stats} />
       {r.offer ? <span className="text-sm font-semibold text-go-dark">Offer: {r.offer}</span> : null}

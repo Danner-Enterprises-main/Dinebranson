@@ -1,5 +1,6 @@
 "use server";
 import { createClient } from "@supabase/supabase-js";
+import { esc, sendEmail, siteUrl, staffInbox } from "../../lib/email";
 
 export type ReviewInput = {
   slug: string;
@@ -28,5 +29,17 @@ export async function submitReview(input: ReviewInput): Promise<ReviewResult> {
     },
   });
   if (error) return "error";
+  if (data === "ok") {
+    await sendEmail({
+      to: staffInbox(),
+      subject: `New review waiting: ${input.rating} stars`,
+      heading: "A review is waiting for approval",
+      lines: [
+        `${input.rating} out of 5 from ${esc(input.name.slice(0, 60))} for <strong>${esc(input.slug)}</strong>`,
+        esc(input.body.slice(0, 600)),
+      ],
+      button: { label: "Open the staff queue", url: siteUrl("/admin") },
+    });
+  }
   return (data as ReviewResult) ?? "error";
 }
