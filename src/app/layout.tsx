@@ -52,7 +52,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/restaurants" className="py-2 underline">Restaurants</Link>
               <Link href="/coupons" className="py-2 underline">Get Coupons</Link>
               <Link href="/best" className="py-2 underline">Staff Top Picks</Link>
-              <Link href="/dinner-shows" className="py-2 underline">Dinner shows</Link>
+              <Link href="/show-deals" className="py-2 underline">Show ticket deals</Link>
+            <Link href="/dinner-shows" className="py-2 underline">Dinner shows</Link>
               <Link href="/reviews" className="py-2 underline">Restaurant reviews</Link>
               <Link href="/guides" className="py-2 underline">Dining guides</Link>
               <Link href="/for-restaurants" className="py-2 underline">For restaurants</Link>

@@ -12,6 +12,7 @@ const FOOD = ["american", "breakfast", "barbecue", "steak", "seafood", "mexican"
 const TOWN = ["branson", "hollister", "branson-west", "kimberling-city", "indian-point", "ridgedale", "forsyth", "reeds-spring"];
 const MORE: [string, string, string][] = [
   ["/best", "Staff Top Picks", "Where our team eats"],
+  ["/show-deals", "Show ticket deals", "Buy 1, get 1 50% off"],
   ["/dinner-shows", "Dinner shows", "Dinner and a show in one ticket"],
   ["/reviews", "Restaurant reviews", "Read and write diner reviews"],
   ["/guides", "Dining guides", "Breakfast, barbecue, lake views and more"],
@@ -64,10 +65,11 @@ export default function SiteHeader() {
             </button>
           </div>
           <Link href="/best" className={link}>Top picks</Link>
+          <Link href="/show-deals" className={link}>Show deals</Link>
           <Link href="/dinner-shows" className={link}>Dinner shows</Link>
           <Link href="/reviews" className={link}>Reviews</Link>
-          <Link href="/for-restaurants" className={link}>For restaurants</Link>
-          <a href={TEL} data-track="phone_click" data-track-item="header" className={`${link} hidden xl:block`}>{PHONE}</a>
+          <Link href="/for-restaurants" className={`${link} hidden xl:block`}>For restaurants</Link>
+          <a href={TEL} data-track="phone_click" data-track-item="header" className={`${link} hidden 2xl:block`}>{PHONE}</a>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -115,7 +117,7 @@ export default function SiteHeader() {
           <div className="px-4 py-4 flex flex-col gap-4">
             <CouponTicket onNavigate={close} />
             <nav aria-label="Menu" className="flex flex-col text-[17px] font-medium">
-              {[["/restaurants", "All restaurants"], ["/best", "Staff Top Picks"], ["/dinner-shows", "Dinner shows"], ["/reviews", "Reviews"], ["/guides", "Dining guides"], ["/for-restaurants", "For restaurants"]].map(([href, label]) => (
+              {[["/restaurants", "All restaurants"], ["/best", "Staff Top Picks"], ["/show-deals", "Show ticket deals"], ["/dinner-shows", "Dinner shows"], ["/reviews", "Reviews"], ["/guides", "Dining guides"], ["/for-restaurants", "For restaurants"]].map(([href, label]) => (
                 <Link key={href} href={href} onClick={close} className="py-3 border-b border-line">{label}</Link>
               ))}
               <a href={TEL} data-track="phone_click" data-track-item="mobile-menu" className="py-3">{PHONE}</a>

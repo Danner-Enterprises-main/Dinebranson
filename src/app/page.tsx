@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { BogoBanner, ShowCoupon } from "../components/ShowCoupon";
+import { SHOW_DEALS } from "../data/showDeals";
 import { CUISINES, TOWNS } from "../data/seed";
 import { GUIDES } from "../data/guides";
 import { getAllReviews, getOpenRestaurants, getStats } from "../lib/data";
@@ -94,6 +96,13 @@ export default async function Home() {
         </section>
 
         <CouponBand from="home-mid" />
+
+        <section aria-label="Show ticket deals" className="flex flex-col gap-4">
+          <BogoBanner count={SHOW_DEALS.length} compact />
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {SHOW_DEALS.filter((s) => ["christmas-in-the-heartland", "the-haygoods", "clay-cooper-s-country-express", "reza-edge-of-illusion", "branson-s-famous-baldknobbers", "comedy-jamboree"].includes(s.slug)).map((s) => <ShowCoupon key={s.slug} deal={s} from="home" />)}
+          </div>
+        </section>
 
         <section aria-labelledby="towns" className="flex flex-col gap-3">
           <h2 id="towns" className="font-display font-extrabold text-2xl sm:text-3xl">Browse by town</h2>
