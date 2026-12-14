@@ -40,7 +40,7 @@ export function CouponBand({ compact = false, from }: { compact?: boolean; from?
           <span className={`font-display font-extrabold leading-tight ${compact ? "text-lg" : "text-xl sm:text-2xl"}`}>
             Claim your Branson coupons
           </span>
-          <span className="text-sm sm:text-base">We check the Branson coupon and savings network for dining, show and attraction offers from local businesses.</span>
+          <span className="text-sm sm:text-base">We search Branson coupon guides and member discount networks for savings you qualify for.</span>
         </span>
       </span>
       <span className="hidden sm:flex shrink-0 items-center min-h-11 px-5 rounded-full bg-coupon-ink text-white font-semibold">Get Coupons</span>

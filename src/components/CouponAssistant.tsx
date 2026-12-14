@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { saveLead, type LeadPayload } from "../app/coupons/actions";
-import { CONSENT_TEXT } from "./CouponForm";
+import { AFFIL, CONSENT_TEXT } from "./CouponForm";
 import { CUISINES } from "../data/seed";
 import { track } from "../lib/track";
 import { CouponChat } from "./ui";
@@ -11,7 +11,7 @@ import { CouponChat } from "./ui";
 // A guided coupon questionnaire in a chat window. It is scripted (no AI): every visitor gets the same
 // questions and the same consent wording as the coupon form, and it saves to the same lead record.
 
-type Step = "start" | "when" | "party" | "senior" | "name" | "phone" | "consent" | "email" | "sending" | "done" | "food";
+type Step = "start" | "when" | "party" | "senior" | "member" | "name" | "phone" | "consent" | "email" | "sending" | "done" | "food";
 type Msg = { from: "bot" | "me"; text: string };
 
 const WHEN = ["This month", "Next month", "2 to 3 months", "Not sure yet"];
@@ -31,7 +31,8 @@ export default function CouponAssistant() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
-  const data = useRef<{ when?: string; party?: string; senior?: string; first?: string; phone?: string; email?: string; consent?: boolean }>({});
+  const data = useRef<{ when?: string; party?: string; senior?: string; first?: string; phone?: string; email?: string; consent?: boolean; last?: string; member?: string[] }>({});
+  const [member, setMember] = useState<string[]>([]);
   const idRef = useRef("");
   const partial = useRef(false);
   const end = useRef<HTMLDivElement>(null);
@@ -44,7 +45,7 @@ export default function CouponAssistant() {
     setOpen(true);
     setTeaser(false);
     track("coupon_assistant_open", { from });
-    setMsgs((prev) => prev.length ? prev : [{ from: "bot", text: "Hi! Visiting Branson soon? I can check the Branson coupon and savings network for coupons and special offers from local businesses, or help you find a place to eat." }]);
+    setMsgs((prev) => prev.length ? prev : [{ from: "bot", text: "Hi! Visiting Branson soon? I can search Branson coupon guides and member discount networks, like AAA, AARP and military, for savings you qualify for. Or I can help you find a place to eat." }]);
   }
 
   useEffect(() => {
@@ -85,7 +86,10 @@ export default function CouponAssistant() {
   }
   function base(): LeadPayload {
     const d = data.current;
-    return { when_coming: d.when, party_size: d.party, senior: d.senior, first_name: d.first, source: source() };
+    const extras: Record<string, string | string[]> = {};
+    if (d.member?.length) extras.memberships = d.member;
+    if (d.last) extras.last_name = d.last;
+    return { when_coming: d.when, party_size: d.party, senior: d.senior, first_name: d.first, source: source(), extras };
   }
 
   function pick(next: Step, answer: string, question: string) {
@@ -111,7 +115,7 @@ export default function CouponAssistant() {
       when_coming: d.when, party_size: d.party, senior: d.senior, sms_consent: !!d.consent,
       user_data: { email: email.trim().toLowerCase(), phone_number: "+1" + (d.phone ?? "").replace(/\D/g, "").slice(-10) },
     });
-    say({ from: "bot", text: `All set, ${d.first}. Your coupons are on the way. Check your texts and email for offers from the Branson coupon and savings network.` });
+    say({ from: "bot", text: `All set, ${d.first}. Your coupons are on the way. Check your texts and email. A coupon expert may call to apply the discounts you qualify for.` });
     setStep("done");
   }
 
@@ -121,8 +125,10 @@ export default function CouponAssistant() {
     const d = data.current;
     setError("");
     if (step === "name") {
-      if (!v) return setError("Please type your first name.");
-      d.first = v.slice(0, 60);
+      const parts = v.split(/\s+/);
+      if (parts.length < 2) return setError("Please type your first and last name.");
+      d.first = parts[0].slice(0, 60);
+      d.last = parts.slice(1).join(" ").slice(0, 80);
       setText("");
       pick("phone", v, `Thanks, ${d.first}. What mobile number should we text them to?`);
     } else if (step === "phone") {
@@ -188,7 +194,15 @@ export default function CouponAssistant() {
               <div className="flex flex-wrap gap-2 pt-1">{PARTY.map((o) => <button key={o} type="button" className={chip} onClick={() => { data.current.party = o; pick("senior", o, "Is anyone in your group 50 or older? Some coupons are for them."); }}>{o}</button>)}</div>
             ) : null}
             {step === "senior" ? (
-              <div className="flex flex-wrap gap-2 pt-1">{["Yes", "No"].map((o) => <button key={o} type="button" className={chip} onClick={() => { data.current.senior = o; pick("name", o, "Got it. We check the Branson coupon and savings network for additional coupons and special offers that fit your trip. Who should we send them to? Your first name is fine."); }}>{o}</button>)}</div>
+              <div className="flex flex-wrap gap-2 pt-1">{["Yes", "No"].map((o) => <button key={o} type="button" className={chip} onClick={() => { data.current.senior = o; pick("member", o, "Do any of these apply to you? We search member and service discount networks for each one. Tap all that fit, then Continue."); }}>{o}</button>)}</div>
+            ) : null}
+            {step === "member" ? (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {AFFIL.filter((o) => o !== "None of these").map((o) => (
+                  <button key={o} type="button" aria-pressed={member.includes(o)} className={`min-h-11 px-4 rounded-full border-2 font-semibold ${member.includes(o) ? "bg-brand border-brand text-white" : "border-brand text-brand bg-white hover:bg-sand"}`} onClick={() => setMember((m) => (m.includes(o) ? m.filter((i) => i !== o) : [...m, o]))}>{o}</button>
+                ))}
+                <button type="button" className="ticket min-h-11 px-5 font-semibold" onClick={() => { data.current.member = member.length ? member : ["None of these"]; pick("name", member.length ? member.join(", ") : "None of these", "Got it. We search Branson coupon guides and discount networks for what you qualify for. Who should we send it to? First and last name, please."); }}>{member.length ? "Continue" : "None of these"}</button>
+              </div>
             ) : null}
             {step === "consent" ? (
               <div className="pop-in self-start max-w-[92%] rounded-2xl bg-white border border-line p-3.5 flex flex-col gap-3">
@@ -222,7 +236,7 @@ export default function CouponAssistant() {
             <form onSubmit={submitText} noValidate className="border-t border-line p-3 flex flex-col gap-1.5 bg-white">
               {error ? <p role="alert" className="text-sm text-[#8a1c1c] font-semibold">{error}</p> : null}
               <div className="flex gap-2">
-                <label htmlFor="ca-input" className="sr-only">{step === "name" ? "First name" : step === "phone" ? "Mobile number" : "Email"}</label>
+                <label htmlFor="ca-input" className="sr-only">{step === "name" ? "First and last name" : step === "phone" ? "Mobile number" : "Email"}</label>
                 <input
                   id="ca-input"
                   key={step}
@@ -231,8 +245,8 @@ export default function CouponAssistant() {
                   onChange={(e) => setText(e.target.value)}
                   type={step === "phone" ? "tel" : step === "email" ? "email" : "text"}
                   inputMode={step === "phone" ? "tel" : step === "email" ? "email" : "text"}
-                  autoComplete={step === "phone" ? "tel" : step === "email" ? "email" : "given-name"}
-                  placeholder={step === "name" ? "First name" : step === "phone" ? "Mobile number" : "Email address"}
+                  autoComplete={step === "phone" ? "tel" : step === "email" ? "email" : "name"}
+                  placeholder={step === "name" ? "First and last name" : step === "phone" ? "Mobile number" : "Email address"}
                   className="flex-1 min-w-0 h-12 rounded-[10px] border-2 border-[#b8b8b8] px-3.5 text-[17px]"
                 />
                 <button type="submit" className="h-12 px-5 rounded-[10px] bg-go text-white font-semibold hover:bg-go-dark">{step === "email" ? "Claim Coupons" : "Next"}</button>

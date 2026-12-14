@@ -22,7 +22,7 @@ function CouponTicket({ onNavigate }: { onNavigate: () => void }) {
     <Link href="/coupons" onClick={onNavigate} data-track="coupon_cta_click" data-track-item="mega-menu" className="ticket shine flex flex-col gap-2 px-6 py-6 h-full justify-center">
       <span className="flex items-center gap-2 font-semibold"><Scissors size={20} /> Free for visitors</span>
       <span className="font-display font-extrabold text-2xl leading-tight">Coupons and special offers from Branson businesses</span>
-      <span className="text-[15px]">We check the Branson coupon and savings network for your trip.</span>
+      <span className="text-[15px]">We search coupon guides and member discounts like AAA, AARP and military, and apply what you qualify for.</span>
       <span className="self-start mt-1 flex items-center min-h-11 px-5 rounded-full bg-coupon-ink text-white font-semibold">Claim Your Coupons</span>
     </Link>
   );

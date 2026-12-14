@@ -62,7 +62,7 @@ export default async function Home() {
             <span className="ticket shine ticket-in relative flex flex-col gap-3 px-7 sm:px-9 py-7 sm:py-8 mt-14 shadow-[0_20px_50px_rgb(0_0_0/0.45)]" style={{ animationDelay: "0.28s" }}>
               <span className="flex items-center gap-2 font-semibold"><Scissors size={20} /> Free for Branson visitors</span>
               <span className="font-display font-extrabold text-3xl sm:text-4xl leading-[1.05]">Branson coupons and local offers</span>
-              <span className="text-[17px]">Tell us about your trip and we check the Branson coupon and savings network for dining, show and attraction offers from local businesses.</span>
+              <span className="text-[17px]">Tell us about your trip. We search Branson coupon guides and member discount networks, like AAA, AARP and military, and apply what you qualify for.</span>
               <span className="self-start flex items-center min-h-13 px-7 rounded-full bg-coupon-ink text-white font-semibold text-[17px] group-hover:bg-black">Claim Your Coupons</span>
               <span className="text-sm">No payment. No card. Under a minute.</span>
             </span>
