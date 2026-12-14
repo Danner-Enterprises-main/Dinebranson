@@ -5,6 +5,7 @@ import Link from "next/link";
 import Script from "next/script";
 import Tracker from "../components/Tracker";
 import SiteHeader from "../components/SiteHeader";
+import CallTracking from "../components/CallTracking";
 import StickyCoupon from "../components/StickyCoupon";
 import CouponAssistant from "../components/CouponAssistant";
 import "./globals.css";
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         <Suspense fallback={null}>
+          <CallTracking />
           <StickyCoupon />
           <CouponAssistant />
         </Suspense>
