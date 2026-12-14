@@ -19,7 +19,7 @@ const faq = [
   { q: "What are the coupons for?", a: "They cover dining, shows and attractions in Branson, Missouri and the surrounding lakes area." },
   { q: "How do I get my coupons?", a: "Fill in the short form on this page. Your coupons are sent by text and email to the details you give." },
   { q: "Will someone call me?", a: "Only if you tick the box agreeing to calls and texts. That box is optional. If you tick it, a coupon expert may call to help add show and lodging savings to your trip." },
-  { q: "Who sends the coupons?", a: "DineBranson is a Save on Branson site, operated by Branson Internet Ventures, LLC in Branson, Missouri." },
+  { q: "Who sends the coupons?", a: "DineBranson is owned by Branson Internet Ventures, LLC in Branson, Missouri. Your coupons, and any call or text you agree to, come from Save on Branson, which is also a Branson Internet Ventures brand. Your details are not sold to other marketing companies." },
   { q: "When should I request coupons?", a: "Any time before or during your trip. Requesting them before you arrive means they are on your phone when you sit down to eat." },
 ];
 

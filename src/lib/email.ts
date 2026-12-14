@@ -26,7 +26,7 @@ function layout(m: Mail) {
 <h1 style="font-size:22px;margin:0 0 12px">${esc(m.heading)}</h1>
 ${m.lines.map((l) => `<p style="font-size:16px;line-height:1.5;margin:0 0 12px">${l}</p>`).join("\n")}
 ${btn}
-<p style="font-size:13px;color:#4a4a4a;margin:24px 0 0">DineBranson.com, a Save on Branson site · (888) 995-8717</p>
+<p style="font-size:13px;color:#4a4a4a;margin:24px 0 0">DineBranson.com, a Branson Internet Ventures, LLC site · (888) 995-8717</p>
 </div>`;
 }
 

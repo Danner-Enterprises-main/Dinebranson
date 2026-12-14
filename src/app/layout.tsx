@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import Image from "next/image";
+import { Suspense } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import Tracker from "../components/Tracker";
+import SiteHeader from "../components/SiteHeader";
+import StickyCoupon from "../components/StickyCoupon";
+import CouponAssistant from "../components/CouponAssistant";
 import "./globals.css";
 
 const inter = localFont({ src: "../fonts/inter-latin-wght-normal.woff2", weight: "100 900", variable: "--font-inter", display: "swap" });
@@ -36,26 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} />
         </noscript>
         <Tracker />
-        <header className="bg-brand text-white">
-          <div className="mx-auto max-w-6xl px-4 py-2.5 flex items-center justify-between gap-3">
-            <Link href="/" aria-label="DineBranson home" className="shrink-0">
-              <Image src="/logo-white.png" alt="Dine Branson" width={122} height={44} priority className="w-[100px] sm:w-[122px] h-auto" />
-            </Link>
-            <nav aria-label="Main" className="flex items-center gap-1 sm:gap-5 text-[15px] font-medium">
-              <Link href="/restaurants" className="hidden sm:block py-3 hover:underline">Restaurants</Link>
-              <Link href="/best" className="hidden sm:block py-3 hover:underline">Top picks</Link>
-              <Link href="/dinner-shows" className="hidden md:block py-3 hover:underline">Dinner shows</Link>
-              <Link href="/reviews" className="hidden sm:block py-3 hover:underline">Reviews</Link>
-              <Link href="/guides" className="hidden lg:block py-3 hover:underline">Guides</Link>
-              <Link href="/for-restaurants" className="hidden lg:block py-3 hover:underline">For restaurants</Link>
-              <a href={TEL} data-track="phone_click" data-track-item="header" className="hidden xl:block py-3 hover:underline">{PHONE}</a>
-              <Link href="/restaurants" className="sm:hidden px-2 py-3 text-sm">Restaurants</Link>
-              <Link href="/coupons" className="rounded-full bg-white text-brand font-semibold px-3.5 sm:px-4 py-3 text-sm sm:text-[15px] whitespace-nowrap hover:bg-sand">
-                Free coupons
-              </Link>
-            </nav>
-          </div>
-        </header>
+        <SiteHeader />
         <main id="top" className="flex-1">{children}</main>
         <footer className="bg-char text-[#e6e1dc] text-sm">
           <div className="mx-auto max-w-6xl px-4 py-8 flex flex-col gap-4">
@@ -77,9 +61,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/privacy" className="py-2 underline">Privacy</Link>
               <a href={TEL} data-track="phone_click" data-track-item="footer" className="py-2 underline">{PHONE}</a>
             </nav>
-            <p>© DineBranson.com, a Save on Branson site. Some listing data from Overture Maps Foundation.</p>
+            <p>© DineBranson.com is owned and operated by Branson Internet Ventures, LLC, Branson, Missouri. Some listing data from Overture Maps Foundation.</p>
           </div>
         </footer>
+        <Suspense fallback={null}>
+          <StickyCoupon />
+          <CouponAssistant />
+        </Suspense>
       </body>
     </html>
   );

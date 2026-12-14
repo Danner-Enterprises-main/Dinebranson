@@ -3,6 +3,10 @@
 @theme inline {
   --color-brand: #a90329;
   --color-brand-dark: #7d0226;
+  --color-coupon: #ffc42e;
+  --color-coupon-dark: #f0ac00;
+  --color-coupon-ink: #2a1a00;
+  --color-paper: #fff8e3;
   --color-go: #17733a;
   --color-go-dark: #0f5229;
   --color-ink: #1c1c1c;
@@ -24,3 +28,55 @@ body {
   outline: 3px solid #1d4ed8;
   outline-offset: 2px;
 }
+
+@layer components {
+/* Coupon ticket: the one loud element on the site. Marigold is reserved for coupons only. */
+.ticket {
+  position: relative;
+  background: var(--color-coupon);
+  color: var(--color-coupon-ink);
+  border-radius: 14px;
+  overflow: hidden;
+  -webkit-mask:
+    radial-gradient(circle 9px at left center, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at right center, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 9px at left center, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at right center, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+}
+.ticket::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px dashed rgb(42 26 0 / 0.32);
+  border-radius: 10px;
+  pointer-events: none;
+}
+a.ticket:hover, button.ticket:hover { background: var(--color-coupon-dark); }
+.ticket-paper { background: var(--color-paper); }
+.shine::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  transform: skewX(-18deg);
+  animation: shine 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shine { 0%, 72% { left: -60%; } 100% { left: 130%; } }
+@keyframes ticket-in {
+  from { opacity: 0; transform: translateY(18px) rotate(var(--tilt, 0deg)) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) rotate(var(--tilt, 0deg)) scale(1); }
+}
+.ticket-in { animation: ticket-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform: rotate(var(--tilt, 0deg)); }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pop-in { animation: pop-in 0.22s ease-out both; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.menu-in { animation: menu-in 0.16s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .shine::before, .ticket-in, .pop-in, .menu-in { animation: none; }
+}
+}
+/* Room for the sticky coupon bar on phones */
+@media (max-width: 639px) { body.has-sticky { padding-bottom: 76px; } }

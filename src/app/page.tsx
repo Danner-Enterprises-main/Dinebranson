@@ -3,7 +3,7 @@ import { CUISINES, TOWNS } from "../data/seed";
 import { GUIDES } from "../data/guides";
 import { getAllReviews, getOpenRestaurants, getStats } from "../lib/data";
 import ReviewList from "../components/ReviewList";
-import { ChipLink, CouponBand, RestaurantCard } from "../components/ui";
+import { ChipLink, CouponBand, RestaurantCard, Scissors } from "../components/ui";
 
 export default async function Home() {
   const [restaurants, reviews, stats] = await Promise.all([getOpenRestaurants(), getAllReviews(), getStats()]);
@@ -28,35 +28,52 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd).replace(/</g, "\\u003c") }} />
-      <section className="bg-char text-white">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:py-14 flex flex-col gap-4">
-          <h1 className="font-display font-extrabold text-[2rem] leading-[1.08] sm:text-5xl">Where to eat in Branson</h1>
-          <p className="text-base sm:text-lg text-[#e6e1dc] max-w-xl">
-            {restaurants.length} restaurants in Branson and the lakes area, with diner reviews, hours, photos and free dining coupons.
-          </p>
-          <form action="/restaurants" className="flex flex-wrap gap-2 max-w-xl">
-            <label htmlFor="q" className="sr-only">Search restaurants or food</label>
-            <input
-              id="q"
-              name="q"
-              type="search"
-              placeholder="Barbecue, breakfast, a restaurant name"
-              className="flex-1 min-w-0 basis-60 h-13 rounded-[10px] bg-white text-ink px-4 text-[17px]"
-            />
-            <button type="submit" className="h-13 px-6 rounded-[10px] bg-brand font-semibold text-[17px] hover:bg-brand-dark">
-              Search
-            </button>
-          </form>
-          <Link href="/coupons" data-track="coupon_cta_click" data-track-item="home-hero" className="self-start min-h-13 px-6 flex items-center rounded-[10px] bg-go font-semibold text-[17px] hover:bg-go-dark">
-            Get free Branson coupons
+      <section className="bg-char text-white relative overflow-hidden">
+        <div className="mx-auto max-w-6xl px-4 py-9 sm:py-14 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-10 items-center">
+          <div className="flex flex-col gap-5 min-w-0">
+            <h1 className="font-display font-extrabold text-[2.25rem] leading-[1.04] sm:text-6xl tracking-tight">Where to eat in Branson, and how to pay less for it</h1>
+            <p className="text-base sm:text-lg text-[#e6e1dc] max-w-xl">
+              {restaurants.length} restaurants across Branson and the lakes, with diner reviews, hours and free coupons for dining, shows and attractions.
+            </p>
+            <form action="/restaurants" className="flex gap-2 max-w-xl">
+              <label htmlFor="q" className="sr-only">Search restaurants or food</label>
+              <input
+                id="q"
+                name="q"
+                type="search"
+                placeholder="Barbecue, breakfast, a restaurant name"
+                className="flex-1 min-w-0 h-13 rounded-[10px] bg-white text-ink px-4 text-[17px]"
+              />
+              <button type="submit" className="h-13 px-5 sm:px-6 rounded-[10px] bg-brand font-semibold text-[17px] hover:bg-brand-dark">
+                Search
+              </button>
+            </form>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-[#e6e1dc]">
+              <Link href="/best" className="py-2 underline underline-offset-4 hover:text-white">Staff Top Picks</Link>
+              <Link href="/dinner-shows" className="py-2 underline underline-offset-4 hover:text-white">Dinner shows</Link>
+              <Link href="/cuisine/breakfast" className="py-2 underline underline-offset-4 hover:text-white">Breakfast</Link>
+              <Link href="/cuisine/barbecue" className="py-2 underline underline-offset-4 hover:text-white">Barbecue</Link>
+            </div>
+          </div>
+
+          <Link href="/coupons" data-track="coupon_cta_click" data-track-item="home-hero" aria-label="Get free Branson coupons" className="group relative block max-w-md w-full mx-auto lg:mx-0 lg:justify-self-end pt-6">
+            <span aria-hidden="true" className="ticket ticket-paper ticket-in absolute inset-x-6 top-0 h-24 px-7 pt-3.5 font-display font-extrabold text-coupon-ink" style={{ ["--tilt" as string]: "-5deg", animationDelay: "0.05s" }}>Shows</span>
+            <span aria-hidden="true" className="ticket ticket-paper ticket-in absolute inset-x-3 top-8 h-24 px-7 pt-3.5 font-display font-extrabold text-coupon-ink text-right" style={{ ["--tilt" as string]: "3.5deg", animationDelay: "0.15s" }}>Attractions</span>
+            <span className="ticket shine ticket-in relative flex flex-col gap-3 px-7 sm:px-9 py-7 sm:py-8 mt-14 shadow-[0_20px_50px_rgb(0_0_0/0.45)]" style={{ animationDelay: "0.28s" }}>
+              <span className="flex items-center gap-2 font-semibold"><Scissors size={20} /> Free for Branson visitors</span>
+              <span className="font-display font-extrabold text-3xl sm:text-4xl leading-[1.05]">Free Branson coupons</span>
+              <span className="text-[17px]">Dining, shows and attractions, sent to your phone. Three taps and you are done.</span>
+              <span className="self-start flex items-center min-h-13 px-7 rounded-full bg-coupon-ink text-white font-semibold text-[17px] group-hover:bg-black">Get my free coupons</span>
+              <span className="text-sm">No payment. No card. Under a minute.</span>
+            </span>
           </Link>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-5 flex flex-col gap-8">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10 flex flex-col gap-10 sm:gap-12">
 
         <section aria-labelledby="food" className="flex flex-col gap-3">
-          <h2 id="food" className="font-display font-semibold text-xl sm:text-2xl">Browse by food</h2>
+          <h2 id="food" className="font-display font-extrabold text-2xl sm:text-3xl">Browse by food</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
             {Object.entries(CUISINES).filter(([slug]) => restaurants.some((r) => r.cuisines.includes(slug))).map(([slug, label]) => (
               <ChipLink key={slug} href={`/cuisine/${slug}`}>{label}</ChipLink>
@@ -65,7 +82,7 @@ export default async function Home() {
         </section>
 
         <section aria-labelledby="feat" className="flex flex-col gap-3">
-          <h2 id="feat" className="font-display font-semibold text-xl sm:text-2xl">
+          <h2 id="feat" className="font-display font-extrabold text-2xl sm:text-3xl">
             {featured.length ? "Featured restaurants" : picks.length ? "Staff Top Picks" : "Restaurants"}
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -76,8 +93,10 @@ export default async function Home() {
           </Link>
         </section>
 
+        <CouponBand from="home-mid" />
+
         <section aria-labelledby="towns" className="flex flex-col gap-3">
-          <h2 id="towns" className="font-display font-semibold text-xl sm:text-2xl">Browse by town</h2>
+          <h2 id="towns" className="font-display font-extrabold text-2xl sm:text-3xl">Browse by town</h2>
           <div className="flex flex-wrap gap-2">
             {towns.map(([slug, label]) => (
               <Link key={slug} href={`/towns/${slug}`} className="min-h-11 px-4 flex items-center rounded-full bg-sand hover:bg-line">
@@ -102,7 +121,7 @@ export default async function Home() {
         </section>
 
         <section aria-labelledby="guides" className="flex flex-col gap-3">
-          <h2 id="guides" className="font-display font-semibold text-xl sm:text-2xl">Branson dining guides</h2>
+          <h2 id="guides" className="font-display font-extrabold text-2xl sm:text-3xl">Branson dining guides</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {GUIDES.map((g) => (
               <Link key={g.slug} href={`/guides/${g.slug}`} className="rounded-xl border border-line p-4 font-display font-semibold text-lg leading-snug hover:border-brand">{g.h1}</Link>
@@ -111,7 +130,7 @@ export default async function Home() {
         </section>
 
         <section aria-labelledby="revs" className="flex flex-col gap-3">
-          <h2 id="revs" className="font-display font-semibold text-xl sm:text-2xl">Branson restaurant reviews</h2>
+          <h2 id="revs" className="font-display font-extrabold text-2xl sm:text-3xl">Branson restaurant reviews</h2>
           {latest.length ? <ReviewList reviews={latest} names={names} /> : (
             <p className="text-muted">Tell other diners where you ate. Find a restaurant and leave the first review.</p>
           )}

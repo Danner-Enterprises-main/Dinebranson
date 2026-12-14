@@ -3,23 +3,33 @@ import { CUISINES, TOWNS, type Restaurant } from "../data/seed";
 import type { Stats } from "../lib/data";
 import { Badges } from "./badges";
 
+export function Scissors({ size = 20 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+      <circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12" />
+    </svg>
+  );
+}
+
+// The coupon ticket call to action. Marigold is used for coupons and nothing else.
 export function CouponBand({ compact = false, from }: { compact?: boolean; from?: string }) {
   return (
     <Link
       href="/coupons"
       data-track="coupon_cta_click"
       data-track-item={from ?? "band"}
-      className="flex items-center justify-between gap-3 rounded-2xl bg-go text-white p-4 sm:p-5 hover:bg-go-dark"
+      className={`ticket flex items-center justify-between gap-4 ${compact ? "px-6 py-4" : "px-6 sm:px-8 py-5 sm:py-6"}`}
     >
-      <span className="flex flex-col gap-0.5">
-        <span className={`font-display font-extrabold ${compact ? "text-lg" : "text-xl sm:text-2xl"}`}>
-          Get free Branson coupons
+      <span className="flex items-center gap-3.5">
+        <Scissors size={compact ? 22 : 28} />
+        <span className="flex flex-col gap-0.5">
+          <span className={`font-display font-extrabold leading-tight ${compact ? "text-lg" : "text-xl sm:text-2xl"}`}>
+            Get free Branson coupons
+          </span>
+          <span className="text-sm sm:text-base">Dining, shows and attractions. Takes under a minute.</span>
         </span>
-        <span className="text-sm sm:text-base">Dining, shows and attractions. Takes under a minute.</span>
       </span>
-      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 5l7 7-7 7" />
-      </svg>
+      <span className="hidden sm:flex shrink-0 items-center min-h-11 px-5 rounded-full bg-coupon-ink text-white font-semibold">Send mine</span>
     </Link>
   );
 }
