@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { saveLead, type LeadPayload } from "../app/coupons/actions";
 import { track } from "../lib/track";
+import { leadSource } from "../lib/attribution";
 
 export const CONSENT_TEXT =
   "I agree to receive promotional calls and texts from Branson Internet Ventures, LLC dba Save on Branson at this number, including by autodialer or prerecorded voice. Consent is not required to purchase. Msg and data rates may apply. Reply STOP to opt out.";
@@ -73,15 +74,7 @@ export default function CouponForm() {
     if (!idRef.current) idRef.current = crypto.randomUUID();
     return idRef.current;
   }
-  function source(): Record<string, string> {
-    const p = new URLSearchParams(window.location.search);
-    const out: Record<string, string> = { page: window.location.pathname };
-    ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "msclkid", "fbclid"].forEach((k) => {
-      const v = p.get(k);
-      if (v) out[k] = v.slice(0, 200);
-    });
-    return out;
-  }
+  const source = () => leadSource("coupon_request");
   function base(): LeadPayload {
     const extras: Extras = {};
     if (affil.length) extras.memberships = affil;
@@ -119,8 +112,9 @@ export default function CouponForm() {
       setError("We could not save that. Please try again, or call (888) 995-8717.");
       return;
     }
-    // Conversion event for Tag Manager. user_data feeds enhanced conversions; ad platforms hash it before sending.
-    track("generate_lead", {
+    // Conversion event for Tag Manager, sent only when the lead was actually stored.
+    // user_data feeds enhanced conversions; ad platforms hash it before sending.
+    if (res.saved) track("generate_lead", {
       lead_id: leadId(),
       form_name: "coupon_request",
       when_coming: when || undefined,
@@ -170,7 +164,7 @@ export default function CouponForm() {
       <div className="flex flex-col gap-5">
         <div className="rounded-xl bg-[#eaf5ee] p-4 flex flex-col gap-1.5" role="status">
           <h1 className="font-display font-extrabold text-2xl text-go-dark">Your coupons are on the way</h1>
-          <p>Check your texts and email. We are searching Branson coupon guides and member discount networks for savings you qualify for, and a coupon expert may call to apply them to your trip.</p>
+          <p>{consent ? "Check your texts and email. We are searching Branson coupon guides and member discount networks for savings you qualify for, and a coupon expert may call or text to apply them to your trip." : "Check your email. We are searching Branson coupon guides and member discount networks for savings you qualify for. You did not opt in to calls or texts, so we will not call. Want help applying them? Call (888) 995-8717."}</p>
           {offline ? <p className="text-sm text-[#8a1c1c] font-semibold">Preview mode: the database is not connected yet, so nothing was saved.</p> : null}
         </div>
         <div>
@@ -238,7 +232,7 @@ export default function CouponForm() {
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <h1 className="font-display font-extrabold text-[1.75rem] leading-tight">Where should we send your coupons?</h1>
-          <p className="text-muted">We search Branson coupon guides and member discount networks for the savings you qualify for, then send them by text and email. A coupon expert can apply them to your trip.</p>
+          <p className="text-muted">We search Branson coupon guides and member discount networks for the savings you qualify for, then send them to you. A coupon expert can apply them to your trip if you opt in below.</p>
         </div>
         <div className="flex gap-1.5" aria-hidden="true"><div className={bar(true)} /><div className={bar(true)} /></div>
         <div className="flex flex-col gap-1.5">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Directory from "../../components/Directory";
-import { CouponBand } from "../../components/ui";
+import { CouponBand, RestaurantCard } from "../../components/ui";
 import { getOpenRestaurants } from "../../lib/data";
 
 export const metadata: Metadata = {
@@ -15,7 +15,13 @@ export default async function RestaurantsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 flex flex-col gap-5">
       <h1 className="font-display font-extrabold text-3xl sm:text-4xl">Branson restaurants</h1>
-      <Suspense fallback={<p>Loading restaurants…</p>}>
+      <Suspense
+        fallback={
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {restaurants.map((r) => <RestaurantCard key={r.slug} r={r} />)}
+          </div>
+        }
+      >
         <Directory restaurants={restaurants} />
       </Suspense>
       <CouponBand compact />

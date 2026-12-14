@@ -61,7 +61,7 @@ a.ticket:hover, button.ticket:hover { background: var(--color-coupon-dark); }
   width: 45%;
   background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.65), transparent);
   transform: skewX(-18deg);
-  animation: shine 5.5s ease-in-out infinite;
+  animation: shine 5.5s ease-in-out 2;
   pointer-events: none;
 }
 @keyframes shine { 0%, 72% { left: -60%; } 100% { left: 130%; } }

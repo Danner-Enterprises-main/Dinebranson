@@ -19,7 +19,7 @@ export type LeadPayload = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export async function saveLead(id: string, payload: LeadPayload): Promise<{ ok: boolean; reason?: string }> {
+export async function saveLead(id: string, payload: LeadPayload): Promise<{ ok: boolean; saved?: boolean; reason?: string }> {
   if (!UUID.test(id)) return { ok: false, reason: "bad_id" };
   if (payload.company) return { ok: true }; // bot: accept silently, store nothing
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -38,5 +38,6 @@ export async function saveLead(id: string, payload: LeadPayload): Promise<{ ok: 
   const { error } = await supabase.rpc("save_lead", { p_id: id, p: clean });
   if (error) return { ok: false, reason: "save_failed" };
   // TODO: forward completed leads to the sales system (SMASH CreateContact) and ActiveCampaign once the endpoint and key are supplied.
-  return { ok: true };
+  // saved: true is the only result that may be counted as a lead.
+  return { ok: true, saved: true };
 }

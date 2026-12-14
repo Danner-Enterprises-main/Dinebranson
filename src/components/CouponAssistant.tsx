@@ -6,6 +6,7 @@ import { saveLead, type LeadPayload } from "../app/coupons/actions";
 import { AFFIL, CONSENT_TEXT } from "./CouponForm";
 import { CUISINES } from "../data/seed";
 import { track } from "../lib/track";
+import { leadSource } from "../lib/attribution";
 import { CouponChat } from "./ui";
 
 // A guided coupon questionnaire in a chat window. It is scripted (no AI): every visitor gets the same
@@ -75,15 +76,7 @@ export default function CouponAssistant() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  function source(): Record<string, string> {
-    const p = new URLSearchParams(window.location.search);
-    const out: Record<string, string> = { page: window.location.pathname, form: "assistant" };
-    ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "msclkid", "fbclid"].forEach((k) => {
-      const v = p.get(k);
-      if (v) out[k] = v.slice(0, 200);
-    });
-    return out;
-  }
+  const source = () => leadSource("assistant");
   function base(): LeadPayload {
     const d = data.current;
     const extras: Record<string, string | string[]> = {};
@@ -110,12 +103,12 @@ export default function CouponAssistant() {
       setStep("email");
       return;
     }
-    track("generate_lead", {
+    if (res.saved) track("generate_lead", {
       lead_id: leadId(), form_name: "coupon_assistant",
       when_coming: d.when, party_size: d.party, senior: d.senior, sms_consent: !!d.consent,
       user_data: { email: email.trim().toLowerCase(), phone_number: "+1" + (d.phone ?? "").replace(/\D/g, "").slice(-10) },
     });
-    say({ from: "bot", text: `All set, ${d.first}. Your coupons are on the way. Check your texts and email. A coupon expert may call to apply the discounts you qualify for.` });
+    say({ from: "bot", text: `All set, ${d.first}. Your coupons are on the way. ${d.consent ? "Check your texts and email. A coupon expert may call or text to apply the discounts you qualify for." : "Check your email. You did not opt in to calls or texts, so we will not call. For help applying them, call (888) 995-8717."}` });
     setStep("done");
   }
 

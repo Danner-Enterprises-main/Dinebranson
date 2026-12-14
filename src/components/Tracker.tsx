@@ -1,10 +1,12 @@
 "use client";
 import { useEffect } from "react";
 import { track } from "../lib/track";
+import { captureTouch } from "../lib/attribution";
 
 /** Sends a data layer event for any click on an element marked data-track="event_name". */
 export default function Tracker() {
   useEffect(() => {
+    captureTouch();
     function onClick(e: MouseEvent) {
       const el = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-track]");
       if (!el) return;
