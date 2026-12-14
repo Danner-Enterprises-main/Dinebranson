@@ -132,7 +132,7 @@ export default function CouponForm() {
       <div className="flex flex-col gap-5">
         <div className="rounded-xl bg-[#eaf5ee] p-4 flex flex-col gap-1.5" role="status">
           <h1 className="font-display font-extrabold text-2xl text-go-dark">Your coupons are on the way</h1>
-          <p>Check your texts and email. A coupon expert may call to add show and lodging savings.</p>
+          <p>Check your texts and email. We are checking the Branson coupon and savings network for additional offers from local businesses, and a coupon expert may call to add show and lodging savings.</p>
           {offline ? <p className="text-sm text-[#8a1c1c] font-semibold">Preview mode: the database is not connected yet, so nothing was saved.</p> : null}
         </div>
         <div>
@@ -153,8 +153,8 @@ export default function CouponForm() {
     return (
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <h1 className="font-display font-extrabold text-[1.75rem] leading-tight">Where should we send them?</h1>
-          <p className="text-muted">Your coupons arrive by text and email.</p>
+          <h1 className="font-display font-extrabold text-[1.75rem] leading-tight">Where should we send your coupons?</h1>
+          <p className="text-muted">We check the Branson coupon and savings network for additional coupons and special offers from local businesses that fit your trip, then send them by text and email.</p>
         </div>
         <div className="flex gap-1.5" aria-hidden="true"><div className={bar(true)} /><div className={bar(true)} /></div>
         <div className="flex flex-col gap-1.5">
@@ -184,7 +184,7 @@ export default function CouponForm() {
           <label htmlFor="c2" className="text-sm text-muted">Send me the Branson Insider e-newsletter</label>
         </div>
         {error ? <p role="alert" className="text-[#8a1c1c] font-semibold">{error}</p> : null}
-        <button type="submit" disabled={busy} className={go}>{busy ? "Sending…" : "Send my coupons"}</button>
+        <button type="submit" disabled={busy} className={go}>{busy ? "Sending…" : "Claim Your Coupons"}</button>
         <button type="button" onClick={() => setStep(1)} className="min-h-11 text-muted">Back</button>
       </form>
     );
@@ -193,14 +193,14 @@ export default function CouponForm() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display font-extrabold text-3xl leading-tight">Free Branson coupons</h1>
-        <p className="text-muted">Three quick taps, then tell us where to send them.</p>
+        <h1 className="font-display font-extrabold text-3xl leading-tight">Get your Branson coupons</h1>
+        <p className="text-muted">Three quick taps about your trip, so we can check the Branson coupon and savings network for offers that fit.</p>
       </div>
       <div className="flex gap-1.5" aria-hidden="true"><div className={bar(true)} /><div className={bar(false)} /></div>
       <Chips legend="When are you coming?" options={WHEN} value={when} onPick={setWhen} cols="grid grid-cols-2 gap-2" />
       <Chips legend="How many people?" options={PARTY} value={party} onPick={setParty} cols="grid grid-cols-4 gap-2" />
       <Chips legend="Anyone in your group 50 or older?" options={YESNO} value={senior} onPick={setSenior} cols="grid grid-cols-2 gap-2" />
-      <button type="button" onClick={() => { track("coupon_step_complete", { step: 1, when_coming: when || undefined, party_size: party || undefined, senior: senior || undefined }); setStep(2); window.scrollTo({ top: 0 }); }} className={go}>Continue</button>
+      <button type="button" onClick={() => { track("coupon_step_complete", { step: 1, when_coming: when || undefined, party_size: party || undefined, senior: senior || undefined }); setStep(2); window.scrollTo({ top: 0 }); }} className={go}>Get Coupons</button>
       <p className="text-[13px] text-[#595959] text-center">Free. No payment. Takes under a minute.</p>
     </div>
   );

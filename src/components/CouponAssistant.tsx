@@ -6,7 +6,7 @@ import { saveLead, type LeadPayload } from "../app/coupons/actions";
 import { CONSENT_TEXT } from "./CouponForm";
 import { CUISINES } from "../data/seed";
 import { track } from "../lib/track";
-import { Scissors } from "./ui";
+import { CouponChat } from "./ui";
 
 // A guided coupon questionnaire in a chat window. It is scripted (no AI): every visitor gets the same
 // questions and the same consent wording as the coupon form, and it saves to the same lead record.
@@ -44,7 +44,7 @@ export default function CouponAssistant() {
     setOpen(true);
     setTeaser(false);
     track("coupon_assistant_open", { from });
-    setMsgs((prev) => prev.length ? prev : [{ from: "bot", text: "Hi! Visiting Branson soon? I can send you free coupons for dining, shows and attractions, or help you find a place to eat." }]);
+    setMsgs((prev) => prev.length ? prev : [{ from: "bot", text: "Hi! Visiting Branson soon? I can check the Branson coupon and savings network for coupons and special offers from local businesses, or help you find a place to eat." }]);
   }
 
   useEffect(() => {
@@ -111,7 +111,7 @@ export default function CouponAssistant() {
       when_coming: d.when, party_size: d.party, senior: d.senior, sms_consent: !!d.consent,
       user_data: { email: email.trim().toLowerCase(), phone_number: "+1" + (d.phone ?? "").replace(/\D/g, "").slice(-10) },
     });
-    say({ from: "bot", text: `All set, ${d.first}. Your coupons are on the way. Check your texts and email.` });
+    say({ from: "bot", text: `All set, ${d.first}. Your coupons are on the way. Check your texts and email for offers from the Branson coupon and savings network.` });
     setStep("done");
   }
 
@@ -153,20 +153,20 @@ export default function CouponAssistant() {
           {teaser ? (
             <div className="pop-in relative max-w-64 rounded-2xl bg-white text-ink shadow-[0_10px_30px_rgb(0_0_0/0.22)] p-4 pr-9">
               <p className="font-display font-extrabold leading-snug">Visiting Branson soon?</p>
-              <p className="text-sm text-muted">I can send you free coupons in under a minute.</p>
+              <p className="text-sm text-muted">I can check the Branson savings network for your coupons.</p>
               <button type="button" aria-label="Dismiss" onClick={() => setTeaser(false)} className="absolute top-1 right-1 size-9 text-muted text-xl leading-none">×</button>
             </div>
           ) : null}
-          <button type="button" onClick={() => start("launcher")} className="ticket shine flex items-center gap-2 px-6 min-h-14 font-display font-extrabold shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
-            <Scissors size={20} /> Coupon helper
+          <button type="button" onClick={() => start("launcher")} className="ticket shine flex items-center gap-2 px-6 min-h-14 font-display font-extrabold [--cc-cut:var(--color-coupon)] shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
+            <CouponChat size={28} /> Coupon helper
           </button>
         </div>
       ) : null}
 
       {open ? (
         <div role="dialog" aria-label="Coupon helper" className="pop-in fixed z-[60] inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:w-[384px] sm:h-[600px] sm:max-h-[calc(100dvh-2.5rem)] bg-white sm:rounded-2xl shadow-[0_18px_50px_rgb(0_0_0/0.32)] flex flex-col overflow-hidden">
-          <div className="bg-coupon text-coupon-ink px-4 py-3 flex items-center justify-between">
-            <span className="flex items-center gap-2 font-display font-extrabold text-lg"><Scissors size={20} /> Free Branson coupons</span>
+          <div className="bg-coupon text-coupon-ink [--cc-cut:var(--color-coupon)] px-4 py-3 flex items-center justify-between">
+            <span className="flex items-center gap-2 font-display font-extrabold text-lg"><CouponChat size={26} /> Branson coupon helper</span>
             <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="size-10 text-2xl leading-none rounded-full hover:bg-coupon-dark">×</button>
           </div>
 
@@ -177,7 +177,7 @@ export default function CouponAssistant() {
 
             {step === "start" ? (
               <div className="flex flex-wrap gap-2 pt-1">
-                <button type="button" className="ticket min-h-11 px-5 font-semibold" onClick={() => pick("when", "Get free coupons", "Great. When are you coming to Branson?")}>Get free coupons</button>
+                <button type="button" className="ticket min-h-11 px-5 font-semibold" onClick={() => pick("when", "Get Coupons", "Great. Three quick questions so I know which offers fit. When are you coming to Branson?")}>Get Coupons</button>
                 <button type="button" className={chip} onClick={() => pick("food", "Find a restaurant", "What are you hungry for?")}>Find a restaurant</button>
               </div>
             ) : null}
@@ -188,7 +188,7 @@ export default function CouponAssistant() {
               <div className="flex flex-wrap gap-2 pt-1">{PARTY.map((o) => <button key={o} type="button" className={chip} onClick={() => { data.current.party = o; pick("senior", o, "Is anyone in your group 50 or older? Some coupons are for them."); }}>{o}</button>)}</div>
             ) : null}
             {step === "senior" ? (
-              <div className="flex flex-wrap gap-2 pt-1">{["Yes", "No"].map((o) => <button key={o} type="button" className={chip} onClick={() => { data.current.senior = o; pick("name", o, "Got it. What is your first name?"); }}>{o}</button>)}</div>
+              <div className="flex flex-wrap gap-2 pt-1">{["Yes", "No"].map((o) => <button key={o} type="button" className={chip} onClick={() => { data.current.senior = o; pick("name", o, "Got it. We check the Branson coupon and savings network for additional coupons and special offers that fit your trip. Who should we send them to? Your first name is fine."); }}>{o}</button>)}</div>
             ) : null}
             {step === "consent" ? (
               <div className="pop-in self-start max-w-[92%] rounded-2xl bg-white border border-line p-3.5 flex flex-col gap-3">
@@ -205,7 +205,7 @@ export default function CouponAssistant() {
               <div className="flex flex-wrap gap-2 pt-1">
                 {FOOD.map((s) => <Link key={s} href={`/cuisine/${s}`} onClick={() => setOpen(false)} className={`${chip} flex items-center`}>{CUISINES[s]}</Link>)}
                 <Link href="/restaurants" onClick={() => setOpen(false)} className={`${chip} flex items-center`}>See all</Link>
-                <button type="button" className="ticket min-h-11 px-5 font-semibold" onClick={() => pick("when", "Send me coupons too", "Happy to. When are you coming to Branson?")}>Send me coupons too</button>
+                <button type="button" className="ticket min-h-11 px-5 font-semibold" onClick={() => pick("when", "Get Coupons", "Happy to. When are you coming to Branson?")}>Get Coupons</button>
               </div>
             ) : null}
             {step === "sending" ? <p className="self-start text-sm text-muted">Sending…</p> : null}
@@ -235,7 +235,7 @@ export default function CouponAssistant() {
                   placeholder={step === "name" ? "First name" : step === "phone" ? "Mobile number" : "Email address"}
                   className="flex-1 min-w-0 h-12 rounded-[10px] border-2 border-[#b8b8b8] px-3.5 text-[17px]"
                 />
-                <button type="submit" className="h-12 px-5 rounded-[10px] bg-go text-white font-semibold hover:bg-go-dark">{step === "email" ? "Send" : "Next"}</button>
+                <button type="submit" className="h-12 px-5 rounded-[10px] bg-go text-white font-semibold hover:bg-go-dark">{step === "email" ? "Claim Coupons" : "Next"}</button>
               </div>
             </form>
           ) : (

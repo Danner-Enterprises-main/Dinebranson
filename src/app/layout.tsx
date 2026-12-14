@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </p>
             <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1">
               <Link href="/restaurants" className="py-2 underline">Restaurants</Link>
-              <Link href="/coupons" className="py-2 underline">Free coupons</Link>
+              <Link href="/coupons" className="py-2 underline">Get Coupons</Link>
               <Link href="/best" className="py-2 underline">Staff Top Picks</Link>
               <Link href="/dinner-shows" className="py-2 underline">Dinner shows</Link>
               <Link href="/reviews" className="py-2 underline">Restaurant reviews</Link>

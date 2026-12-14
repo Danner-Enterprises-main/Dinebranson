@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 
 const steps = [
   ["Tell us about your trip", "Three taps: when you are coming, how many people, and whether anyone is 50 or older."],
-  ["Tell us where to send them", "Your first name, mobile number and email. No payment and no card."],
+  ["We check the savings network", "We check the Branson coupon and savings network for additional coupons and special offers from local businesses that fit your trip. Tell us where to send them: first name, mobile number and email. No payment and no card."],
   ["Use them in Branson", "Your coupons arrive by text and email. A coupon expert can add show and lodging savings if you want them."],
 ];
 
 const faq = [
   { q: "Are the Branson coupons really free?", a: "Yes. There is no charge and no card needed to request Branson coupons from DineBranson." },
   { q: "What are the coupons for?", a: "They cover dining, shows and attractions in Branson, Missouri and the surrounding lakes area." },
-  { q: "How do I get my coupons?", a: "Fill in the short form on this page. Your coupons are sent by text and email to the details you give." },
+  { q: "How do I get my coupons?", a: "Fill in the short form on this page. We check the Branson coupon and savings network for coupons and special offers from local businesses that fit your trip, and send them by text and email to the details you give." },
   { q: "Will someone call me?", a: "Only if you tick the box agreeing to calls and texts. That box is optional. If you tick it, a coupon expert may call to help add show and lodging savings to your trip." },
   { q: "Who sends the coupons?", a: "DineBranson is owned by Branson Internet Ventures, LLC in Branson, Missouri. Your coupons, and any call or text you agree to, come from Save on Branson, which is also a Branson Internet Ventures brand. Your details are not sold to other marketing companies." },
   { q: "When should I request coupons?", a: "Any time before or during your trip. Requesting them before you arrive means they are on your phone when you sit down to eat." },
@@ -71,7 +71,7 @@ export default function CouponsPage() {
               read <Link href="/reviews" className="text-brand underline font-semibold">Branson restaurant reviews</Link>, or start with a{" "}
               <Link href="/guides" className="text-brand underline font-semibold">dining guide</Link>.
             </p>
-            <a href="#top" className="self-start min-h-13 px-6 flex items-center rounded-[10px] bg-go text-white font-semibold hover:bg-go-dark">Get my free coupons</a>
+            <a href="#top" className="self-start min-h-13 px-6 flex items-center rounded-[10px] ticket font-display font-extrabold">Claim Your Coupons</a>
           </section>
         </div>
       </div>

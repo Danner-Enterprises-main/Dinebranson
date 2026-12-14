@@ -11,6 +11,20 @@ export function Scissors({ size = 20 }: { size?: number }) {
   );
 }
 
+// Coupon helper mark: a speech bubble cut like a coupon, with a percent sign inside.
+export function CouponChat({ size = 26 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" fill="none" className="shrink-0">
+      <path fill="currentColor" d="M6 4h20a4 4 0 0 1 4 4v3.200a2.800 2.800 0 0 0 0 5.600V20a4 4 0 0 1-4 4H15l-6.300 5.100a1 1 0 0 1-1.700-.8V24H6a4 4 0 0 1-4-4v-3.200a2.800 2.800 0 0 0 0-5.600V8a4 4 0 0 1 4-4z" />
+      <g stroke="var(--cc-cut, #fff)" strokeWidth="2.200" strokeLinecap="round">
+        <path d="M12.500 18.500l7-9" />
+        <circle cx="12.300" cy="10.300" r="1.700" />
+        <circle cx="19.700" cy="17.700" r="1.700" />
+      </g>
+    </svg>
+  );
+}
+
 // The coupon ticket call to action. Marigold is used for coupons and nothing else.
 export function CouponBand({ compact = false, from }: { compact?: boolean; from?: string }) {
   return (
@@ -24,12 +38,12 @@ export function CouponBand({ compact = false, from }: { compact?: boolean; from?
         <Scissors size={compact ? 22 : 28} />
         <span className="flex flex-col gap-0.5">
           <span className={`font-display font-extrabold leading-tight ${compact ? "text-lg" : "text-xl sm:text-2xl"}`}>
-            Get free Branson coupons
+            Claim your Branson coupons
           </span>
-          <span className="text-sm sm:text-base">Dining, shows and attractions. Takes under a minute.</span>
+          <span className="text-sm sm:text-base">We check the Branson coupon and savings network for dining, show and attraction offers from local businesses.</span>
         </span>
       </span>
-      <span className="hidden sm:flex shrink-0 items-center min-h-11 px-5 rounded-full bg-coupon-ink text-white font-semibold">Send mine</span>
+      <span className="hidden sm:flex shrink-0 items-center min-h-11 px-5 rounded-full bg-coupon-ink text-white font-semibold">Get Coupons</span>
     </Link>
   );
 }

@@ -33,7 +33,7 @@ export default async function Home() {
           <div className="flex flex-col gap-5 min-w-0">
             <h1 className="font-display font-extrabold text-[2.25rem] leading-[1.04] sm:text-6xl tracking-tight">Where to eat in Branson, and how to pay less for it</h1>
             <p className="text-base sm:text-lg text-[#e6e1dc] max-w-xl">
-              {restaurants.length} restaurants across Branson and the lakes, with diner reviews, hours and free coupons for dining, shows and attractions.
+              {restaurants.length} restaurants across Branson and the lakes, with diner reviews, hours and coupons and special offers from local businesses.
             </p>
             <form action="/restaurants" className="flex gap-2 max-w-xl">
               <label htmlFor="q" className="sr-only">Search restaurants or food</label>
@@ -56,14 +56,14 @@ export default async function Home() {
             </div>
           </div>
 
-          <Link href="/coupons" data-track="coupon_cta_click" data-track-item="home-hero" aria-label="Get free Branson coupons" className="group relative block max-w-md w-full mx-auto lg:mx-0 lg:justify-self-end pt-6">
+          <Link href="/coupons" data-track="coupon_cta_click" data-track-item="home-hero" aria-label="Claim your Branson coupons" className="group relative block max-w-md w-full mx-auto lg:mx-0 lg:justify-self-end pt-6">
             <span aria-hidden="true" className="ticket ticket-paper ticket-in absolute inset-x-6 top-0 h-24 px-7 pt-3.5 font-display font-extrabold text-coupon-ink" style={{ ["--tilt" as string]: "-5deg", animationDelay: "0.05s" }}>Shows</span>
             <span aria-hidden="true" className="ticket ticket-paper ticket-in absolute inset-x-3 top-8 h-24 px-7 pt-3.5 font-display font-extrabold text-coupon-ink text-right" style={{ ["--tilt" as string]: "3.5deg", animationDelay: "0.15s" }}>Attractions</span>
             <span className="ticket shine ticket-in relative flex flex-col gap-3 px-7 sm:px-9 py-7 sm:py-8 mt-14 shadow-[0_20px_50px_rgb(0_0_0/0.45)]" style={{ animationDelay: "0.28s" }}>
               <span className="flex items-center gap-2 font-semibold"><Scissors size={20} /> Free for Branson visitors</span>
-              <span className="font-display font-extrabold text-3xl sm:text-4xl leading-[1.05]">Free Branson coupons</span>
-              <span className="text-[17px]">Dining, shows and attractions, sent to your phone. Three taps and you are done.</span>
-              <span className="self-start flex items-center min-h-13 px-7 rounded-full bg-coupon-ink text-white font-semibold text-[17px] group-hover:bg-black">Get my free coupons</span>
+              <span className="font-display font-extrabold text-3xl sm:text-4xl leading-[1.05]">Branson coupons and local offers</span>
+              <span className="text-[17px]">Tell us about your trip and we check the Branson coupon and savings network for dining, show and attraction offers from local businesses.</span>
+              <span className="self-start flex items-center min-h-13 px-7 rounded-full bg-coupon-ink text-white font-semibold text-[17px] group-hover:bg-black">Claim Your Coupons</span>
               <span className="text-sm">No payment. No card. Under a minute.</span>
             </span>
           </Link>

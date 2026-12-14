@@ -21,9 +21,9 @@ function CouponTicket({ onNavigate }: { onNavigate: () => void }) {
   return (
     <Link href="/coupons" onClick={onNavigate} data-track="coupon_cta_click" data-track-item="mega-menu" className="ticket shine flex flex-col gap-2 px-6 py-6 h-full justify-center">
       <span className="flex items-center gap-2 font-semibold"><Scissors size={20} /> Free for visitors</span>
-      <span className="font-display font-extrabold text-2xl leading-tight">Branson coupons for dining, shows and attractions</span>
-      <span className="text-[15px]">Three taps, then tell us where to send them.</span>
-      <span className="self-start mt-1 flex items-center min-h-11 px-5 rounded-full bg-coupon-ink text-white font-semibold">Get free coupons</span>
+      <span className="font-display font-extrabold text-2xl leading-tight">Coupons and special offers from Branson businesses</span>
+      <span className="text-[15px]">We check the Branson coupon and savings network for your trip.</span>
+      <span className="self-start mt-1 flex items-center min-h-11 px-5 rounded-full bg-coupon-ink text-white font-semibold">Claim Your Coupons</span>
     </Link>
   );
 }
@@ -72,7 +72,7 @@ export default function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <Link href="/coupons" data-track="coupon_cta_click" data-track-item="header" className="ticket shine flex items-center gap-2 px-5 min-h-11 font-display font-extrabold text-[15px] whitespace-nowrap">
-            <Scissors size={18} /> Free coupons
+            <Scissors size={18} /> Get Coupons
           </Link>
           <button type="button" aria-label="Menu" aria-expanded={mobile} onClick={() => setMobile((v) => !v)} className="lg:hidden size-11 flex items-center justify-center rounded-[10px] hover:bg-brand-dark">
             <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
