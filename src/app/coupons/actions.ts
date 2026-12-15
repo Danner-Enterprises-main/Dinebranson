@@ -1,5 +1,8 @@
 "use server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { after } from "next/server";
+import { headers } from "next/headers";
+import { sendToSmash, smashEnabled, type LeadRow } from "../../lib/smash";
 
 export type LeadPayload = {
   status?: "partial" | "complete";
@@ -37,7 +40,24 @@ export async function saveLead(id: string, payload: LeadPayload): Promise<{ ok: 
   const supabase = createClient(url, key, { auth: { persistSession: false } });
   const { error } = await supabase.rpc("save_lead", { p_id: id, p: clean });
   if (error) return { ok: false, reason: "save_failed" };
-  // TODO: forward completed leads to the sales system (SMASH CreateContact) and ActiveCampaign once the endpoint and key are supplied.
+  // Hand the lead to sales once the visitor has their answer. SMASH can take several seconds, and it
+  // passes the lead on to ActiveCampaign itself. Later saves for the same lead retry a failed send.
+  if (smashEnabled()) {
+    const h = await headers();
+    const visitor = {
+      ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || undefined,
+      userAgent: h.get("user-agent") ?? undefined,
+    };
+    after(() => forwardLead(supabase, id, visitor));
+  }
   // saved: true is the only result that may be counted as a lead.
   return { ok: true, saved: true };
+}
+
+// Claims the lead in the database (so it is only ever sent once), posts it, and records the outcome.
+async function forwardLead(supabase: SupabaseClient, id: string, visitor: { ip?: string; userAgent?: string }) {
+  const { data: lead, error } = await supabase.rpc("begin_lead_forward", { p_id: id });
+  if (error || !lead) return;
+  const result = await sendToSmash(lead as LeadRow, visitor);
+  await supabase.rpc("finish_lead_forward", { p_id: id, p_contact_id: result.contactId ?? null, p_error: result.error ?? null });
 }
