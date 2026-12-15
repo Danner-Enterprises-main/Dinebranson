@@ -1,8 +1,8 @@
 "use server";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import { after } from "next/server";
 import { headers } from "next/headers";
-import { sendToSmash, smashEnabled, type LeadRow } from "../../lib/smash";
+import { forwardLead, smashEnabled, visitorFrom, HOLD_SECONDS } from "../../lib/smash";
 
 export type LeadPayload = {
   status?: "partial" | "complete";
@@ -40,24 +40,20 @@ export async function saveLead(id: string, payload: LeadPayload): Promise<{ ok: 
   const supabase = createClient(url, key, { auth: { persistSession: false } });
   const { error } = await supabase.rpc("save_lead", { p_id: id, p: clean });
   if (error) return { ok: false, reason: "save_failed" };
-  // Hand the lead to sales once the visitor has their answer. SMASH can take several seconds, and it
-  // passes the lead on to ActiveCampaign itself. Later saves for the same lead retry a failed send.
+  // Hand the lead to sales (SMASH passes it on to ActiveCampaign itself). The coupon form asks its
+  // follow-up questions after the contact step, so its leads wait up to HOLD_SECONDS for those answers;
+  // /api/leads/finish sends sooner when the visitor leaves. Coupon-helper leads have no follow-ups and go
+  // at once. Every later save for the same lead doubles as a retry once the wait has passed.
   if (smashEnabled()) {
-    const h = await headers();
-    const visitor = {
-      ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || undefined,
-      userAgent: h.get("user-agent") ?? undefined,
-    };
-    after(() => forwardLead(supabase, id, visitor));
+    const visitor = visitorFrom(await headers());
+    const completing = payload.status === "complete";
+    const hold = completing && payload.source?.form === "assistant" ? 0 : HOLD_SECONDS;
+    after(async () => {
+      if (completing && hold > 0) await new Promise((r) => setTimeout(r, hold * 1000));
+      await forwardLead(id, visitor, Math.max(0, hold - 5));
+    });
   }
   // saved: true is the only result that may be counted as a lead.
   return { ok: true, saved: true };
 }
 
-// Claims the lead in the database (so it is only ever sent once), posts it, and records the outcome.
-async function forwardLead(supabase: SupabaseClient, id: string, visitor: { ip?: string; userAgent?: string }) {
-  const { data: lead, error } = await supabase.rpc("begin_lead_forward", { p_id: id });
-  if (error || !lead) return;
-  const result = await sendToSmash(lead as LeadRow, visitor);
-  await supabase.rpc("finish_lead_forward", { p_id: id, p_contact_id: result.contactId ?? null, p_error: result.error ?? null });
-}

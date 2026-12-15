@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { saveLead, type LeadPayload } from "../app/coupons/actions";
 import { track } from "../lib/track";
@@ -75,6 +75,18 @@ export default function CouponForm() {
     return idRef.current;
   }
   const source = () => leadSource("coupon_request");
+
+  // The lead is held briefly so these follow-up answers reach sales with it. When the visitor leaves
+  // (closes the tab or moves to another page), tell the server to send it now.
+  useEffect(() => {
+    if (step !== 3 || offline) return;
+    const done = () => {
+      if (!idRef.current) return;
+      try { navigator.sendBeacon("/api/leads/finish", new Blob([JSON.stringify({ id: idRef.current })], { type: "application/json" })); } catch { /* the hold still sends it */ }
+    };
+    window.addEventListener("pagehide", done);
+    return () => { window.removeEventListener("pagehide", done); done(); };
+  }, [step, offline]);
   function base(): LeadPayload {
     const extras: Extras = {};
     if (affil.length) extras.memberships = affil;

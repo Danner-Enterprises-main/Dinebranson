@@ -1,6 +1,8 @@
 // Sends a completed coupon lead to the sales system (SMASH), the same way deals.dinebranson.com does:
 // one POST to Contacts/CreateContact with the DineBranson campaign ID. Runs on the server only, so the
-// address never reaches the visitor's browser. Field names follow GTN's "Smash API" reference.
+// address never reaches the visitor's browser. Field names follow GTN's "Smash API" reference, and the
+// wording inside `interests` matches what the deals page sends, because SMASH lead scoring reads it.
+import { createClient } from "@supabase/supabase-js";
 
 const DEFAULT_URL = "https://apiv2.saveonbranson.com/api/services/app/Contacts/CreateContact";
 const DEFAULT_CAMPAIGN = "4888625477";
@@ -21,7 +23,6 @@ export type LeadRow = {
 
 export type Visitor = { ip?: string; userAgent?: string };
 
-// The words SMASH lead scoring looks for, matched to the membership choices on our forms.
 const MEMBERSHIP: Record<string, string> = {
   "AAA member": "AAA Member",
   "AARP member": "AARP Member",
@@ -33,9 +34,38 @@ const MEMBERSHIP: Record<string, string> = {
   "RCI or Interval International": "RCI / Interval International",
   "Campground membership": "Campground Membership",
 };
+const LAST_VISIT: Record<string, string> = {
+  "This year": "Last Visit This Year",
+  "1-2 years ago": "Last Visit 1-2 Years",
+  "3-5 years ago": "Last Visit 3-5 Years",
+  "6-10 years ago": "Last Visit 6-10 Years",
+  "More than 10 years ago": "Last Visit More than 10 Years ago",
+  "Never, this is my first trip": "First Time Visitor",
+};
+// Choices whose spelling differs from the deals page; everything else is sent as shown on the form.
+const RENAME: Record<string, string> = {
+  "Girls' trip": "Girl's Trip",
+  "Veterans Week": "Veteran's Week",
+  "IMAX films": "IMAX Films",
+  "Mini golf": "Mini Golf",
+  "Go-karts": "Go-Karts",
+  "Boat rentals": "Boat Rentals",
+  "Mountain coasters": "Mountain Coasters",
+  "Outlet malls": "Outlet Malls",
+  "Old time photo": "Old Time Photo",
+};
+const HOW: Record<string, string> = {
+  "By phone before arriving": "Purchase pre-arrival over the phone",
+  "Online before arriving": "Purchase pre-arrival online",
+  "Ticket outlet": "Ticket outlet",
+  "At the box office": "At the box office",
+};
 
 const text = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((i): i is string => typeof i === "string") : []);
+const yesNo = (v: unknown) => (v === "Yes" ? true : v === "No" ? false : null);
+// `interests` is one comma-separated string, so a comma inside a value would split it.
+const tagOf = (v: string) => (RENAME[v] ?? v).replace(/,/g, "").trim();
 
 function device(ua: string) {
   const isTablet = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua);
@@ -49,12 +79,36 @@ function device(ua: string) {
 export function smashPayload(lead: LeadRow, visitor: Visitor = {}) {
   const x = lead.extras ?? {};
   const s = lead.source ?? {};
-  const interests = list(x.memberships).map((m) => MEMBERSHIP[m]).filter(Boolean);
-  const plans = [
+
+  const interests: string[] = [];
+  const add = (v: string | undefined | false) => { if (v && !interests.includes(v)) interests.push(v); };
+  add(LAST_VISIT[text(x.last_visit)]);
+  const nights = parseInt(text(x.nights), 10);
+  if (nights > 0) add(`Staying ${nights} Night${nights === 1 ? "" : "s"}`);
+  list(x.lodging_interest).forEach((v) => add(`Interested in ${tagOf(v)}`));
+  list(x.occasion).forEach((v) => add(tagOf(v)));
+  const showsBooked = yesNo(x.shows_booked);
+  if (showsBooked !== null) add(showsBooked ? "Shows are already booked" : "Shows are not booked");
+  const attBooked = yesNo(x.attractions_booked);
+  if (attBooked !== null) add(attBooked ? "Attractions are already booked" : "Attractions are not booked");
+  list(x.attractions).forEach((v) => add(tagOf(v)));
+  list(x.activities).forEach((v) => add(tagOf(v)));
+  list(x.memberships).forEach((v) => add(MEMBERSHIP[v]));
+
+  // Free text and anything SMASH has no field for goes in the notes the rep reads.
+  const where = [text(x.lodging_where), text(x.lodging_type)].filter(Boolean);
+  const notes = [
+    text(x.notes, 1000),
     lead.when_coming ? `Coming: ${lead.when_coming}` : "",
     lead.party_size ? `Party size: ${lead.party_size}` : "",
+    where.length ? `Lodging booked: ${where.join(", ")}` : "",
+    text(x.shows_wanted) ? `Shows wanted: ${text(x.shows_wanted)}` : "",
+    HOW[text(x.shows_how)] ? `Shows booked by: ${HOW[text(x.shows_how)]}` : "",
+    HOW[text(x.attractions_how)] ? `Attractions booked by: ${HOW[text(x.attractions_how)]}` : "",
     s.form === "assistant" ? "Source: DineBranson.com coupon helper" : "Source: DineBranson.com coupon form",
-  ].filter(Boolean).join(". ");
+  ].filter(Boolean).map((n) => n.replace(/\.$/, ""));
+
+  const count = (v: unknown) => { const n = parseInt(text(v), 10); return Number.isFinite(n) ? String(n) : undefined; };
   const d = device(visitor.userAgent ?? "");
   const tag = (k: string) => text(s[k]) || null;
 
@@ -63,11 +117,17 @@ export function smashPayload(lead: LeadRow, visitor: Visitor = {}) {
     isAutoAssign: false,
     firstName: text(lead.first_name, 50),
     lastName: text(x.last_name, 50),
-    address: "", city: "", state: "", postalCode: "",
+    address: text(x.address, 50),
+    city: text(x.city, 50),
+    state: text(x.state, 2).toUpperCase(),
+    postalCode: text(x.zip, 20),
     phone: (lead.phone ?? "").replace(/\D/g, "").slice(-10),
     email: text(lead.email, 50),
-    over55: lead.senior === "Yes" ? true : lead.senior === "No" ? false : null,
-    plans,
+    adults: count(x.adults),
+    children: count(x.children),
+    over55: yesNo(lead.senior),
+    lodgingBooked: yesNo(x.lodging_booked),
+    plans: notes.join(". ").slice(0, 2000),
     interests: interests.join(", "),
     allowTexts: !!lead.sms_consent,
     subscribed: !!lead.newsletter,
@@ -111,3 +171,28 @@ export async function sendToSmash(lead: LeadRow, visitor: Visitor = {}): Promise
 
 /** Forwarding is on unless SMASH_FORWARDING is set to "off". */
 export const smashEnabled = () => (process.env.SMASH_FORWARDING ?? "").toLowerCase() !== "off";
+
+/** How long a coupon-form lead waits for its follow-up answers before it is sent, in seconds. */
+export const HOLD_SECONDS = Math.min(240, Math.max(0, Number(process.env.SMASH_HOLD_SECONDS ?? 120) || 0));
+
+export function visitorFrom(h: Headers): Visitor {
+  return {
+    ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || undefined,
+    userAgent: h.get("user-agent") ?? undefined,
+  };
+}
+
+/**
+ * Claims the lead in the database (so it is only ever sent once), posts it, and records the outcome.
+ * minAge: only send if the contact step was finished at least this many seconds ago.
+ */
+export async function forwardLead(id: string, visitor: Visitor, minAge = 0) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key || !smashEnabled()) return;
+  const supabase = createClient(url, key, { auth: { persistSession: false } });
+  const { data: lead, error } = await supabase.rpc("begin_lead_forward", { p_id: id, p_min_age: Math.round(minAge) });
+  if (error || !lead) return;
+  const result = await sendToSmash(lead as LeadRow, visitor);
+  await supabase.rpc("finish_lead_forward", { p_id: id, p_contact_id: result.contactId ?? null, p_error: result.error ?? null });
+}

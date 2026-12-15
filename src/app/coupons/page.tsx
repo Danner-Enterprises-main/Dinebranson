@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CouponForm from "../../components/CouponForm";
 
+// Coupon leads wait up to two minutes for follow-up answers before going to sales (see coupons/actions.ts).
+export const maxDuration = 300;
+
 export const metadata: Metadata = {
   title: "Free Branson Dining Coupons",
   description: "Get free Branson, Missouri coupons for dining, shows and attractions sent to your phone. Three quick taps, no payment.",
