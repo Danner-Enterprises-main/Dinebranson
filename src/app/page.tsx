@@ -40,16 +40,19 @@ export default async function Home() {
   // photo and then span cuisines, rather than showing six restaurants whose
   // names all begin with A.
   const hasPhoto = (r: { slug: string; id: string }) => Boolean(lead.get(r.id) ?? housePhoto(r.slug));
-  const shown = featured.length || picks.length ? pool.slice(0, 6) : (() => {
-    const out = pool.filter(hasPhoto).slice(0, 6);
+  // Listings with a photo lead whichever pool we are drawing from. sort is stable,
+  // so everything else keeps the order it came in.
+  const ranked = [...pool].sort((a, b) => Number(hasPhoto(b)) - Number(hasPhoto(a)));
+  const shown = featured.length || picks.length ? ranked.slice(0, 6) : (() => {
+    const out = ranked.filter(hasPhoto).slice(0, 6);
     const used = new Set(out.flatMap((r) => r.cuisines));
-    for (const r of pool) {
+    for (const r of ranked) {
       if (out.length >= 6) break;
       if (out.includes(r) || r.cuisines.some((c) => used.has(c))) continue;
       out.push(r);
       r.cuisines.forEach((c) => used.add(c));
     }
-    for (const r of pool) {
+    for (const r of ranked) {
       if (out.length >= 6) break;
       if (!out.includes(r)) out.push(r);
     }
