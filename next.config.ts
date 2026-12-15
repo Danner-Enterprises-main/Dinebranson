@@ -12,7 +12,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/branson-coupons", destination: "/coupons", permanent: true },
-      { source: "/branson-coupons/:path*", destination: "/coupons", permanent: true },
+      // Everything under the old coupon address except the thank-you page, which is a real page here.
+      { source: "/branson-coupons/:path((?!confirmation\\.aspx$).+)", destination: "/coupons", permanent: true },
       { source: "/policies/terms.aspx", destination: "/terms", permanent: true },
       { source: "/policies/privacy.aspx", destination: "/privacy", permanent: true },
       { source: "/cuisine/burgers-fast-food", destination: "/cuisine/burgers", permanent: true },

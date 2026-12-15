@@ -42,11 +42,10 @@ begin
 end;
 $$;
 
-drop function if exists public.begin_lead_forward(uuid);
-
 -- Returns the lead as JSON and marks an attempt, or null when there is nothing to send:
+-- (The earlier one-argument version is left in place and unused.)
 -- not complete, completed less than p_min_age seconds ago, already sent, an attempt in flight, or 5 failures.
-create or replace function public.begin_lead_forward(p_id uuid, p_min_age integer default 0)
+create or replace function public.begin_lead_forward(p_id uuid, p_min_age integer)
 returns jsonb
 language plpgsql
 security definer

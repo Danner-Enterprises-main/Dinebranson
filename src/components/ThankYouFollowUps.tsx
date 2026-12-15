@@ -1,0 +1,45 @@
+"use client";
+import { useSyncExternalStore } from "react";
+import CouponFollowUps from "./CouponFollowUps";
+import { THANKS_KEY } from "./CouponForm";
+
+type Saved = { id: string; consent: boolean };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+// The lead this visitor just submitted on our coupon form, if any. Visitors who arrive from
+// deals.dinebranson.com have none, and simply do not see the follow-up questions.
+let cache: { raw: string | null; value: Saved | null } = { raw: null, value: null };
+function read(): Saved | null {
+  let raw: string | null = null;
+  try { raw = sessionStorage.getItem(THANKS_KEY); } catch { /* storage unavailable */ }
+  if (raw === cache.raw) return cache.value;
+  let value: Saved | null = null;
+  try {
+    const v = raw ? (JSON.parse(raw) as { id?: unknown; consent?: unknown; at?: unknown }) : null;
+    const fresh = typeof v?.at === "number" && Date.now() - v.at < 60 * 60 * 1000;
+    if (v && fresh && typeof v.id === "string" && UUID.test(v.id)) value = { id: v.id, consent: v.consent === true };
+  } catch { /* not ours */ }
+  cache = { raw, value };
+  return value;
+}
+const subscribe = () => () => {};
+
+export function ThankYouNote() {
+  const lead = useSyncExternalStore(subscribe, read, () => null);
+  if (!lead) return <p>Check your email for your Branson Premium Coupon Package. Want help applying your savings? Call a coupon expert at (888) 995-8717.</p>;
+  return lead.consent
+    ? <p>Check your texts and email. We are searching Branson coupon guides and member discount networks for savings you qualify for, and a coupon expert may call or text to apply them to your trip.</p>
+    : <p>Check your email. We are searching Branson coupon guides and member discount networks for savings you qualify for. You did not opt in to calls or texts, so we will not call. Want help applying them? Call (888) 995-8717.</p>;
+}
+
+export default function ThankYouFollowUps() {
+  const lead = useSyncExternalStore(subscribe, read, () => null);
+  if (!lead) return null;
+  return (
+    <section aria-label="More about your trip" className="rounded-3xl bg-white border border-line p-5 sm:p-7">
+      <div className="mx-auto max-w-2xl flex flex-col gap-5">
+        <CouponFollowUps leadId={lead.id} />
+      </div>
+    </section>
+  );
+}
