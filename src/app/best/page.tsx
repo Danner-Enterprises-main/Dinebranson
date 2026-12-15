@@ -5,11 +5,13 @@ import { CouponBand, RatingLine, RestaurantCard } from "../../components/ui";
 import { housePhoto } from "../../data/photos";
 import { CUISINES, TOWNS } from "../../data/seed";
 import { getOpenRestaurants, getStats } from "../../lib/data";
+import { breadcrumbLd, itemListLd, ld, og } from "../../lib/seo";
 
 export const metadata: Metadata = {
   title: "Best Restaurants in Branson, MO: Staff Top Picks and Diners' Favorites",
   description: "The best places to eat in Branson, Missouri: Staff Top Picks chosen by the DineBranson team, and Diners' Favorites rated highest by people who ate there.",
   alternates: { canonical: "/best" },
+  ...og("Best Restaurants in Branson, MO", "Staff Top Picks chosen by the DineBranson team and Diners' Favorites rated highest by people who ate there.", "/best"),
 };
 
 export default async function BestPage() {
@@ -37,6 +39,9 @@ export default async function BestPage() {
   );
 
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(itemListLd("Best restaurants in Branson", picks)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd([{ name: "Best of Branson dining", path: "/best" }])) }} />
     <div className="mx-auto max-w-3xl px-4 py-6 flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <p className="text-sm font-semibold tracking-wide uppercase text-brand">Best of Branson dining</p>
@@ -96,5 +101,6 @@ export default async function BestPage() {
         <p>Staff Top Picks are chosen by the DineBranson team. Diners&apos; Favorites are worked out from published reviews. Sponsored listings are always labeled as sponsored.</p>
       </section>
     </div>
+    </>
   );
 }

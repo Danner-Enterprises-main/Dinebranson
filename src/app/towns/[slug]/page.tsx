@@ -5,6 +5,7 @@ import { TOWNS } from "../../../data/seed";
 import { CUISINES } from "../../../data/seed";
 import { getOpenRestaurants, getStats } from "../../../lib/data";
 import { TOWN_PHOTO } from "../../../data/photos";
+import { breadcrumbLd, itemListLd, ld, og } from "../../../lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Restaurants in ${label}, MO: Reviews, Hours and Coupons`,
     description: `Places to eat in ${label}, Missouri, with diner reviews, hours, directions and free Branson dining coupons.`,
     alternates: { canonical: `/towns/${slug}` },
+    ...og(`Restaurants in ${label}, MO`, `Places to eat in ${label}, Missouri, with diner reviews, hours and free Branson dining coupons.`, `/towns/${slug}`),
   };
 }
 
@@ -31,6 +33,9 @@ export default async function TownPage({ params }: Props) {
   const restaurants = all.filter((r) => r.town === slug);
   const kinds = [...new Set(restaurants.flatMap((r) => r.cuisines))].map((c) => CUISINES[c]?.toLowerCase()).filter(Boolean).slice(0, 5);
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(itemListLd(`Restaurants in ${label}`, restaurants)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd([{ name: "Towns", path: "/restaurants" }, { name: label, path: `/towns/${slug}` }])) }} />
     <ListingPage
       title={`Restaurants in ${label}`}
       intro={[
@@ -42,5 +47,6 @@ export default async function TownPage({ params }: Props) {
       from={`town-${slug}`}
       photo={TOWN_PHOTO[slug]}
     />
+  </>
   );
 }

@@ -9,6 +9,7 @@ import CallTracking from "../components/CallTracking";
 import StickyCoupon from "../components/StickyCoupon";
 import CouponAssistant from "../components/CouponAssistant";
 import "./globals.css";
+import { ld, og, organizationLd, websiteLd } from "../lib/seo";
 
 const inter = localFont({ src: "../fonts/inter-latin-wght-normal.woff2", weight: "100 900", variable: "--font-inter", display: "swap" });
 const archivo = localFont({ src: "../fonts/archivo-latin-wght-normal.woff2", weight: "100 900", variable: "--font-archivo", display: "swap" });
@@ -21,6 +22,18 @@ export const metadata: Metadata = {
   description:
     "Every restaurant in Branson, Missouri and the lakes area, with diner reviews, hours, photos and free Branson coupons for dining, shows and attractions.",
   alternates: { canonical: "/" },
+  applicationName: "DineBranson",
+  keywords: [
+    "Branson restaurants", "Branson dining", "Branson dining coupons", "free Branson coupons",
+    "Branson dining deals", "Branson restaurant coupons", "where to eat in Branson",
+    "Branson MO restaurants", "Table Rock Lake restaurants",
+  ],
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  ...og(
+    "Branson Restaurants, Reviews and Free Dining Coupons",
+    "Every restaurant in Branson, Missouri and the lakes area, with diner reviews, hours, photos and free Branson dining coupons.",
+    "/",
+  ),
 };
 
 export const viewport: Viewport = { themeColor: "#a90329", width: "device-width", initialScale: 1 };
@@ -33,6 +46,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${archivo.variable}`}>
       <body className="min-h-screen flex flex-col">
+        {/* Publisher and site identity, referenced by @id from every other graph on the site. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(organizationLd()) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(websiteLd()) }} />
         <Script id="gtm" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
         </Script>

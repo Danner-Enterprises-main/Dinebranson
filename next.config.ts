@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { MERGED_RESTAURANTS } from "./src/data/merged";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -16,6 +17,10 @@ const nextConfig: NextConfig = {
       { source: "/branson-coupons/:path((?!confirmation\\.aspx$).+)", destination: "/coupons", permanent: true },
       { source: "/policies/terms.aspx", destination: "/terms", permanent: true },
       { source: "/policies/privacy.aspx", destination: "/privacy", permanent: true },
+      // Duplicate listings merged in the December 2026 cleanup.
+      ...Object.entries(MERGED_RESTAURANTS).map(([from, to]) => ({
+        source: `/restaurants/${from}`, destination: `/restaurants/${to}`, permanent: true,
+      })),
       // burgers-fast-food was split into burgers and fast-food; buffet has no listings.
       { source: "/cuisine/burgers-fast-food", destination: "/cuisine/burgers", permanent: true },
       { source: "/cuisine/buffet", destination: "/restaurants", permanent: true },

@@ -1,7 +1,21 @@
 import type { MetadataRoute } from "next";
+import { SITE } from "../lib/seo";
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
+/**
+ * Answer engines are allowed deliberately: being quotable in ChatGPT, Perplexity
+ * and AI Overviews is worth more to a directory than withholding the listings.
+ * Private areas stay closed to everyone.
+ */
+const PRIVATE = ["/portal", "/admin", "/claim/", "/auth/", "/api/"];
 
 export default function robots(): MetadataRoute.Robots {
-  return { rules: [{ userAgent: "*", allow: "/", disallow: ["/portal", "/admin", "/claim/", "/auth/"] }], sitemap: `${site}/sitemap.xml` };
+  const answerEngines = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "CCBot", "Bingbot", "Amazonbot", "meta-externalagent"];
+  return {
+    rules: [
+      { userAgent: "*", allow: "/", disallow: PRIVATE },
+      ...answerEngines.map((userAgent) => ({ userAgent, allow: "/", disallow: PRIVATE })),
+    ],
+    sitemap: `${SITE}/sitemap.xml`,
+    host: SITE,
+  };
 }

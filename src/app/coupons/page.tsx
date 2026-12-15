@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import CouponForm from "../../components/CouponForm";
+import { breadcrumbLd, couponOfferLd, ld, og } from "../../lib/seo";
 
 // Coupon leads wait up to two minutes for follow-up answers before going to sales (see coupons/actions.ts).
 export const maxDuration = 300;
 
+const TITLE = "Free Branson Dining Coupons and Restaurant Deals";
+const DESC =
+  "Free Branson dining coupons, restaurant deals and show and attraction offers, matched to your trip and any AAA, AARP or military discounts. No payment, no card, under a minute.";
+
 export const metadata: Metadata = {
-  title: "Free Branson Dining Coupons",
-  description: "Get free Branson, Missouri coupons for dining, shows and attractions sent to your phone. Three quick taps, no payment.",
+  title: TITLE,
+  description: DESC,
   alternates: { canonical: "/coupons" },
+  keywords: ["Branson dining coupons", "free Branson coupons", "Branson restaurant coupons", "Branson dining deals", "Branson coupons 2026", "Branson restaurant discounts"],
+  ...og(TITLE, DESC, "/coupons"),
 };
 
 const steps = [
@@ -44,7 +51,16 @@ export default function CouponsPage() {
 
       <div className="bg-sand mt-4">
         <div className="mx-auto max-w-3xl px-4 py-8 flex flex-col gap-8">
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(faqLd) }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(couponOfferLd()) }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd([{ name: "Free Branson dining coupons", path: "/coupons" }])) }} />
+          {/* Answer engines lift the first direct statement on a page, so say the thing plainly before the steps. */}
+          <p className="text-lg">
+            Branson dining coupons from DineBranson are free. You tell us about your trip, we search Branson
+            coupon guides and member discount networks such as AAA, AARP and military, and we send you the
+            restaurant deals, show offers and attraction discounts you qualify for. There is no payment and no
+            card, and it takes under a minute.
+          </p>
           <section className="flex flex-col gap-3">
             <h2 className="font-display font-extrabold text-2xl">How Branson dining coupons work</h2>
             <ol className="flex flex-col gap-3">

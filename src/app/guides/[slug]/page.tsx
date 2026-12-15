@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CouponBand, RestaurantCard } from "../../../components/ui";
 import { GUIDES, getGuide } from "../../../data/guides";
 import { getOpenRestaurants, getStats } from "../../../lib/data";
+import { breadcrumbLd, ld, og } from "../../../lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -14,7 +15,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = getGuide((await params).slug);
   if (!g) return {};
-  return { title: { absolute: `${g.title} | DineBranson` }, description: g.description, alternates: { canonical: `/guides/${g.slug}` } };
+  return {
+    title: { absolute: `${g.title} | DineBranson` },
+    description: g.description,
+    alternates: { canonical: `/guides/${g.slug}` },
+    ...og(g.h1, g.description, `/guides/${g.slug}`),
+  };
 }
 
 export default async function GuidePage({ params }: Props) {
@@ -34,6 +40,7 @@ export default async function GuidePage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-6 flex flex-col gap-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd([{ name: "Dining guides", path: "/guides" }, { name: g.h1, path: `/guides/${g.slug}` }])) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/guides" className="underline">Dining guides</Link></nav>
       <h1 className="font-display font-extrabold text-3xl sm:text-4xl leading-tight">{g.h1}</h1>

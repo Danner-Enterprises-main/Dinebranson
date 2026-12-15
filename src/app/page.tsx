@@ -9,7 +9,6 @@ import ReviewList from "../components/ReviewList";
 import { Photo, PhotoCover } from "../components/Photo";
 import { CouponBand, CravingTile, Heading, RestaurantCard, Scissors } from "../components/ui";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
 
 export default async function Home() {
   const [restaurants, reviews, stats, photos] = await Promise.all([
@@ -23,17 +22,6 @@ export default async function Home() {
   const latest = reviews.filter((v) => names[v.restaurantId]).slice(0, 3);
   const lead = new Map<string, { url: string; caption: string | null }>();
   for (const p of photos) if (!lead.has(p.restaurantId)) lead.set(p.restaurantId, { url: p.url, caption: p.caption });
-  const siteLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "DineBranson",
-    url: SITE,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${SITE}/restaurants?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
-  };
   const featured = restaurants.filter((r) => r.featured).slice(0, 6);
   const pool = featured.length ? featured : picks.length ? picks : restaurants.filter((r) => !r.cuisines.includes("fast-food"));
   // Nothing is featured or picked yet, so lead with the listings that have a
@@ -65,8 +53,6 @@ export default async function Home() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd).replace(/</g, "\\u003c") }} />
-
       {/* Hero: a table of Branson food behind the search and the coupon ticket. */}
       <section className="relative isolate bg-night text-white">
         <Photo slug="table-spread" ratio="wide" priority sizes="100vw" className="absolute inset-0 size-full object-cover" />

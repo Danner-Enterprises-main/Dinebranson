@@ -169,7 +169,7 @@ export default function CouponForm() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display font-extrabold text-3xl leading-tight">Get your Branson coupons</h1>
+        <h1 className="font-display font-extrabold text-3xl leading-tight">Get your free Branson dining coupons</h1>
         <p className="text-muted">We search Branson coupon guides and member discount networks, like AAA, AARP and military, for savings you qualify for. A few quick taps to start.</p>
       </div>
       <div className="flex gap-1.5" aria-hidden="true"><div className={bar(true)} /><div className={bar(false)} /></div>

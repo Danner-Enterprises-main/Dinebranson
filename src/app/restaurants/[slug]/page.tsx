@@ -10,6 +10,7 @@ import ReviewList from "../../../components/ReviewList";
 import ShareButton from "../../../components/ShareButton";
 import { Badges, FeatureChip } from "../../../components/badges";
 import { housePhotos } from "../../../data/photos";
+import { abs, breadcrumbLd, ld, og } from "../../../lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
@@ -29,6 +30,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: r.description?.slice(0, 155) ?? `${r.name} in ${town}, Missouri: diner reviews, hours, photos, directions and free Branson dining coupons.`,
     alternates: { canonical: `/restaurants/${r.slug}` },
     robots: r.status === "closed" ? { index: false } : undefined,
+    ...(() => {
+      const title = `${r.name}, ${town} MO`;
+      const desc = r.description?.slice(0, 155) ?? `${r.name} in ${town}, Missouri: reviews, hours, directions and free Branson dining coupons.`;
+      const base = og(title, desc, `/restaurants/${r.slug}`);
+      // Share the listing's own photo when it has one, otherwise the site card.
+      const own = housePhotos(r.slug)[0]?.url;
+      return own
+        ? { ...base, openGraph: { ...base.openGraph, images: [{ url: abs(own), alt: r.name }] }, twitter: { ...base.twitter, images: [abs(own)] } }
+        : base;
+    })(),
   };
 }
 
@@ -97,6 +108,7 @@ export default async function RestaurantPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 flex flex-col gap-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd([{ name: "Restaurants", path: "/restaurants" }, { name: TOWNS[r.town] ?? "Branson", path: `/towns/${r.town}` }, { name: r.name, path: `/restaurants/${r.slug}` }])) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="text-sm text-muted flex flex-wrap gap-x-1.5">
