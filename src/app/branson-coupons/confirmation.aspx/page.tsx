@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShowCoupon } from "../../../components/ShowCoupon";
-import ThankYouFollowUps, { ThankYouNote } from "../../../components/ThankYouFollowUps";
+import ThankYouFollowUps, { LeadConversion, ThankYouNote } from "../../../components/ThankYouFollowUps";
 import { SHOW_DEALS } from "../../../data/showDeals";
 
 // The coupon thank-you page. It keeps the old site's confirmation address on purpose: the coupon form
@@ -23,6 +23,7 @@ export default function CouponThankYouPage() {
   const call = "min-h-12 flex items-center justify-center px-5 rounded-full bg-coupon-ink text-white font-semibold hover:bg-black";
   return (
     <div className="bg-sand">
+      <LeadConversion />
       <div className="mx-auto max-w-6xl px-4 py-6 sm:py-10 flex flex-col gap-10">
         <header className="rounded-3xl bg-[#eaf5ee] p-6 sm:p-9 flex flex-col gap-2.5" role="status">
           <p className="font-semibold text-go-dark">Thank you</p>

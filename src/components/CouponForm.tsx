@@ -82,11 +82,19 @@ export default function CouponForm() {
       return;
     }
     if (res.saved) {
-      // A full page load of the old confirmation address, so the page-based conversion tags that
-      // have always fired there (Google Ads, Meta, Microsoft) fire once for this lead.
-      try { sessionStorage.setItem(THANKS_KEY, JSON.stringify({ id: leadId(), consent, at: Date.now() })); } catch { /* storage unavailable */ }
+      // A full page load of the thank-you page. That page sends the generate_lead conversion event,
+      // once, from what is stored here. user_data feeds enhanced conversions; ad platforms hash it.
+      const lead = {
+        id: leadId(), consent, at: Date.now(), counted: false,
+        event: {
+          form_name: "coupon_request", when_coming: when || undefined, party_size: party || undefined, senior: senior || undefined,
+          sms_consent: consent,
+          user_data: { email: email.trim().toLowerCase(), phone_number: "+1" + phone.replace(/\D/g, "").slice(-10) },
+        },
+      };
+      try { sessionStorage.setItem(THANKS_KEY, JSON.stringify(lead)); } catch { /* storage unavailable */ }
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load is the point
-      window.location.assign(`${THANKS_PATH}?contactId=${leadId()}`);
+      window.location.assign(`${THANKS_PATH}?lead=${leadId()}`);
       return;
     }
     setStep(3);

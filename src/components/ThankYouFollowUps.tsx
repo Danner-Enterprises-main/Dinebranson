@@ -1,7 +1,8 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import CouponFollowUps from "./CouponFollowUps";
 import { THANKS_KEY } from "./CouponForm";
+import { track } from "../lib/track";
 
 type Saved = { id: string; consent: boolean };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -23,6 +24,25 @@ function read(): Saved | null {
   return value;
 }
 const subscribe = () => () => {};
+
+/**
+ * Sends the generate_lead conversion event for a lead from our coupon form, once. A reload or a
+ * return visit does not send it again. Leads arriving from deals.dinebranson.com (?contactId=...)
+ * are counted by Tag Manager's page trigger instead, as they always were.
+ */
+export function LeadConversion() {
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(THANKS_KEY);
+      const v = raw ? (JSON.parse(raw) as { id?: string; counted?: boolean; event?: Record<string, unknown> }) : null;
+      if (!v || v.counted || typeof v.id !== "string" || !UUID.test(v.id)) return;
+      if (new URLSearchParams(window.location.search).get("lead") !== v.id) return;
+      sessionStorage.setItem(THANKS_KEY, JSON.stringify({ ...v, counted: true, event: undefined }));
+      track("generate_lead", { lead_id: v.id, ...(v.event ?? { form_name: "coupon_request" }) });
+    } catch { /* storage unavailable: nothing to count */ }
+  }, []);
+  return null;
+}
 
 export function ThankYouNote() {
   const lead = useSyncExternalStore(subscribe, read, () => null);
