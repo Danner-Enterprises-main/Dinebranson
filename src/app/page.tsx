@@ -36,9 +36,25 @@ export default async function Home() {
   };
   const featured = restaurants.filter((r) => r.featured).slice(0, 6);
   const pool = featured.length ? featured : picks.length ? picks : restaurants.filter((r) => !r.cuisines.includes("fast-food"));
-  // A listing with a photo earns the front row; the rest keep their order.
-  const hasPhoto = (slug: string, id: string) => Boolean(lead.get(id) ?? housePhoto(slug));
-  const shown = [...pool].sort((a, b) => Number(hasPhoto(b.slug, b.id)) - Number(hasPhoto(a.slug, a.id))).slice(0, 6);
+  // Nothing is featured or picked yet, so lead with the listings that have a
+  // photo and then span cuisines, rather than showing six restaurants whose
+  // names all begin with A.
+  const hasPhoto = (r: { slug: string; id: string }) => Boolean(lead.get(r.id) ?? housePhoto(r.slug));
+  const shown = featured.length || picks.length ? pool.slice(0, 6) : (() => {
+    const out = pool.filter(hasPhoto).slice(0, 6);
+    const used = new Set(out.flatMap((r) => r.cuisines));
+    for (const r of pool) {
+      if (out.length >= 6) break;
+      if (out.includes(r) || r.cuisines.some((c) => used.has(c))) continue;
+      out.push(r);
+      r.cuisines.forEach((c) => used.add(c));
+    }
+    for (const r of pool) {
+      if (out.length >= 6) break;
+      if (!out.includes(r)) out.push(r);
+    }
+    return out;
+  })();
   const towns = Object.entries(TOWNS).filter(([slug]) => restaurants.some((r) => r.town === slug));
   const matched = CRAVINGS.filter(([slug]) => restaurants.some((r) => r.cuisines.includes(slug)));
   // Eight fills two clean rows at four across and four at two across.
@@ -122,7 +138,7 @@ export default async function Home() {
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14 flex flex-col gap-12 sm:gap-16">
         <section aria-labelledby="feat" className="flex flex-col gap-5">
-          <Heading id="feat">{featured.length ? "Featured restaurants" : picks.length ? "Staff Top Picks" : "Restaurants"}</Heading>
+          <Heading id="feat">{featured.length ? "Featured restaurants" : picks.length ? "Staff Top Picks" : "Start with these"}</Heading>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {shown.map((r) => <RestaurantCard key={r.slug} r={r} stats={stats[r.id]} photo={lead.get(r.id)} house={housePhoto(r.slug)} />)}
           </div>
