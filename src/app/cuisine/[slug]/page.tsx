@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ListingPage from "../../../components/ListingPage";
 import { CUISINES } from "../../../data/seed";
 import { getOpenRestaurants, getStats } from "../../../lib/data";
+import { CUISINE_PHOTO } from "../../../data/photos";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -32,12 +33,13 @@ export default async function CuisinePage({ params }: Props) {
     <ListingPage
       title={`${label} in Branson`}
       intro={[
-        `${restaurants.length} ${label.toLowerCase()} ${restaurants.length === 1 ? "place" : "places"} in Branson and the surrounding lake towns${towns > 1 ? `, across ${towns} communities` : ""}. Open a restaurant for its hours, directions, photos and diner reviews.`,
+        `${restaurants.length} ${restaurants.length === 1 ? "restaurant" : "restaurants"} in Branson and the surrounding lake towns${towns > 1 ? `, across ${towns} communities` : ""}. Open one for its hours, directions, photos and diner reviews.`,
         "Before you go, request free Branson coupons for dining, shows and attractions.",
       ]}
       restaurants={restaurants}
       stats={stats}
       from={`cuisine-${slug}`}
+      photo={CUISINE_PHOTO[slug]}
     />
   );
 }

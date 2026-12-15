@@ -4,6 +4,7 @@ import ListingPage from "../../../components/ListingPage";
 import { TOWNS } from "../../../data/seed";
 import { CUISINES } from "../../../data/seed";
 import { getOpenRestaurants, getStats } from "../../../lib/data";
+import { TOWN_PHOTO } from "../../../data/photos";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -39,6 +40,7 @@ export default async function TownPage({ params }: Props) {
       restaurants={restaurants}
       stats={stats}
       from={`town-${slug}`}
+      photo={TOWN_PHOTO[slug]}
     />
   );
 }

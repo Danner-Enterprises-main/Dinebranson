@@ -134,3 +134,9 @@ export const housePhotos = (slug: string) =>
 
 /** The one photo that represents a listing in a card, if we have one. */
 export const housePhoto = (slug: string): PhotoSlug | undefined => RESTAURANT_PHOTOS[slug]?.[0];
+
+/** Only towns we actually have a photograph of. The rest keep a plain heading. */
+export const TOWN_PHOTO: Record<string, PhotoSlug> = {
+  branson: "branson-strip",
+  "indian-point": "lake-pool-sunset",
+};
