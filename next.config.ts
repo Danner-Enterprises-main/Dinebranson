@@ -16,7 +16,6 @@ const nextConfig: NextConfig = {
       { source: "/branson-coupons/:path((?!confirmation\\.aspx$).+)", destination: "/coupons", permanent: true },
       { source: "/policies/terms.aspx", destination: "/terms", permanent: true },
       { source: "/policies/privacy.aspx", destination: "/privacy", permanent: true },
-      { source: "/cuisine/burgers-fast-food", destination: "/cuisine/burgers", permanent: true },
       { source: "/cuisine/dinner-show", destination: "/dinner-shows", permanent: true },
       { source: "/default.aspx", destination: "/", permanent: true },
       { source: "/blog", destination: "/guides", permanent: false },
