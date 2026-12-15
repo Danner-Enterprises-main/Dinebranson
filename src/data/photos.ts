@@ -45,13 +45,10 @@ export const CUISINE_PHOTO: Record<string, PhotoSlug> = {
   barbecue: "wings",
   seafood: "pesto-salmon",
   "pizza-italian": "pizza-pepperoni",
-  burgers: "burger-fries",
-  sandwiches: "french-dip",
-  buffet: "table-spread",
+  "burgers-fast-food": "burger-fries",
   "bar-grill": "tiki-bar",
   "ice-cream-sweets": "brownie-sundae",
   "fine-dining": "strawberry-salad",
-  breakfast: "pizza-veggie",
 };
 
 /** The craving tiles on the home page, in the order they are shown. */
@@ -59,12 +56,10 @@ export const CRAVINGS: [string, PhotoSlug][] = [
   ["steak", "steak-filet"],
   ["barbecue", "wings"],
   ["pizza-italian", "pizza-pepperoni"],
-  ["burgers", "burger-fries"],
-  ["seafood", "pesto-salmon"],
+  ["burgers-fast-food", "burger-fries"],
   ["american", "cobb-salad"],
-  ["sandwiches", "french-dip"],
   ["bar-grill", "tiki-bar"],
-  ["buffet", "table-spread"],
+  ["seafood", "pesto-salmon"],
   ["ice-cream-sweets", "brownie-sundae"],
 ];
 
@@ -77,6 +72,7 @@ export const CUISINE_TINT: Record<string, string> = {
   steak: "from-[#4a0a22] to-[#9f1239]",
   barbecue: "from-[#7c2d12] to-[#c2410c]",
   burgers: "from-[#8a2c08] to-[#d97706]",
+  "burgers-fast-food": "from-[#8a2c08] to-[#d97706]",
   breakfast: "from-[#854d0e] to-[#ca8a04]",
   "pizza-italian": "from-[#166534] to-[#a90329]",
   mexican: "from-[#14532d] to-[#15803d]",
@@ -102,7 +98,7 @@ export const tintFor = (cuisines: string[]) =>
 export const GUIDE_PHOTO: Record<string, PhotoSlug> = {
   "places-to-eat-in-branson": "branson-strip",
   "breakfast-in-branson": "strawberry-salad",
-  "family-restaurants-in-branson": "pizza-pepperoni",
+  "family-restaurants-in-branson": "pizza-veggie",
   "branson-steakhouses-and-fine-dining": "steak-filet",
   "restaurants-near-table-rock-lake": "lake-pool-sunset",
   "barbecue-and-burgers-in-branson": "burger-fries",

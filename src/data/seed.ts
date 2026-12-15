@@ -63,6 +63,7 @@ export const CUISINES: Record<string, string> = {
   asian: "Asian",
   international: "International",
   burgers: "Burgers",
+  "burgers-fast-food": "Burgers and fast food",
   sandwiches: "Sandwiches and subs",
   "fast-food": "Fast food",
   buffet: "Buffets",
