@@ -9,6 +9,7 @@ import ReviewForm from "../../../components/ReviewForm";
 import ReviewList from "../../../components/ReviewList";
 import ShareButton from "../../../components/ShareButton";
 import { Badges, FeatureChip } from "../../../components/badges";
+import { housePhotos } from "../../../data/photos";
 
 type Props = { params: Promise<{ slug: string }> };
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
@@ -42,7 +43,8 @@ export default async function RestaurantPage({ params }: Props) {
     .slice(0, 3);
 
   const [allPhotos, allReviews, stats] = await Promise.all([getAllPhotos(), getAllReviews(), getStats()]);
-  const photos = allPhotos.filter((p) => p.restaurantId === r.id);
+  const owner = allPhotos.filter((p) => p.restaurantId === r.id).map((p) => ({ id: p.id, url: p.url, caption: p.caption as string | null }));
+  const photos = [...owner, ...housePhotos(r.slug)];
   const reviews = allReviews.filter((v) => v.restaurantId === r.id);
   const st = stats[r.id];
   const hrs = hoursRows(r.hoursJson);
@@ -70,7 +72,7 @@ export default async function RestaurantPage({ params }: Props) {
     url: r.website ?? undefined,
     menu: r.menuUrl ?? undefined,
     priceRange: r.price ?? undefined,
-    image: photos.length ? photos.slice(0, 6).map((p) => p.url) : undefined,
+    image: photos.length ? photos.slice(0, 6).map((p) => (p.url.startsWith("/") ? `${site}${p.url}` : p.url)) : undefined,
     openingHoursSpecification: hoursSchema(r.hoursJson),
     aggregateRating: st ? { "@type": "AggregateRating", ratingValue: st.avg, reviewCount: st.count, bestRating: 5, worstRating: 1 } : undefined,
     review: reviews.slice(0, 10).map((v) => ({

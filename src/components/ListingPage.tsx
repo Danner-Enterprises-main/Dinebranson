@@ -3,6 +3,7 @@ import type { Restaurant } from "../data/seed";
 import { GUIDES } from "../data/guides";
 import type { Stats } from "../lib/data";
 import { CouponBand, RestaurantCard } from "./ui";
+import { housePhoto } from "../data/photos";
 
 export default function ListingPage({ title, intro, restaurants, stats = {}, from }: { title: string; intro: string[]; restaurants: Restaurant[]; stats?: Record<string, Stats>; from: string }) {
   const sorted = [...restaurants].sort(
@@ -17,7 +18,7 @@ export default function ListingPage({ title, intro, restaurants, stats = {}, fro
       <CouponBand compact from={from} />
       {sorted.length ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {sorted.map((r) => <RestaurantCard key={r.slug} r={r} stats={stats[r.id]} />)}
+          {sorted.map((r) => <RestaurantCard key={r.slug} r={r} stats={stats[r.id]} house={housePhoto(r.slug)} />)}
         </div>
       ) : (
         <p>No restaurants are listed here yet.</p>

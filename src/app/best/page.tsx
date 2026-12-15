@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, Badges, isDinersFavorite } from "../../components/badges";
 import { CouponBand, RatingLine, RestaurantCard } from "../../components/ui";
+import { housePhoto } from "../../data/photos";
 import { CUISINES, TOWNS } from "../../data/seed";
 import { getOpenRestaurants, getStats } from "../../lib/data";
 
@@ -81,7 +82,7 @@ export default async function BestPage() {
         {rated.length ? (
           <>
             <p className="text-sm text-muted">Restaurants rated 4.5 stars or higher by at least three diners.</p>
-            <div className="grid sm:grid-cols-2 gap-3">{rated.map((r) => <RestaurantCard key={r.slug} r={r} stats={stats[r.id]} />)}</div>
+            <div className="grid sm:grid-cols-2 gap-3">{rated.map((r) => <RestaurantCard key={r.slug} r={r} stats={stats[r.id]} house={housePhoto(r.slug)} />)}</div>
           </>
         ) : (
           <p className="text-muted">

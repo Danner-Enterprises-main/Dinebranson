@@ -14,6 +14,12 @@
   --color-char: #26221f;
   --color-sand: #f3efeb;
   --color-line: #d6d1cc;
+  /* Editorial accents for photo sections. Marigold stays reserved for coupons. */
+  --color-lake: #0b6e7f;
+  --color-lake-deep: #06414c;
+  --color-ember: #c2410c;
+  --color-ember-deep: #8a2c08;
+  --color-night: #15120f;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-archivo), system-ui, sans-serif;
 }
@@ -108,3 +114,52 @@ a.ticket:hover, button.ticket:hover { background: var(--color-coupon-dark); }
 }
 /* Room for the sticky coupon bar on phones */
 @media (max-width: 639px) { body.has-sticky { padding-bottom: 76px; } }
+
+@layer components {
+  /* Photo tiles: the image lifts on hover so the whole tile reads as one button. */
+  .photo-tile { position: relative; overflow: hidden; isolation: isolate; }
+  .photo-tile img { transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .photo-tile:hover img, .photo-tile:focus-visible img { transform: scale(1.07); }
+
+  /* Stand-in for a listing with no owner photo: a plate of light, not a flat block. */
+  .plate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 72% 26%, rgb(255 255 255 / 0.22), transparent 46%),
+      repeating-linear-gradient(125deg, rgb(255 255 255 / 0.055) 0 3px, transparent 3px 16px);
+    pointer-events: none;
+  }
+
+  /* A thin brand rule under a section heading. */
+  .rule-brand::after {
+    content: "";
+    display: block;
+    width: 3.5rem;
+    height: 5px;
+    margin-top: 0.6rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-brand), var(--color-ember));
+  }
+
+  /* Edge-to-edge scroller that still lines up with the page gutter. */
+  .rail {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-inline: max(1rem, calc((100vw - 72rem) / 2));
+    /* Snap to the gutter, not to the screen edge, or the first card loses its padding. */
+    scroll-padding-inline: max(1rem, calc((100vw - 72rem) / 2));
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { scroll-snap-align: start; flex: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo-tile img { transition: none; }
+    .photo-tile:hover img, .photo-tile:focus-visible img { transform: none; }
+  }
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Directory from "../../components/Directory";
 import { CouponBand, RestaurantCard } from "../../components/ui";
+import { housePhoto } from "../../data/photos";
 import { getOpenRestaurants } from "../../lib/data";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default async function RestaurantsPage() {
       <Suspense
         fallback={
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {restaurants.map((r) => <RestaurantCard key={r.slug} r={r} />)}
+            {restaurants.map((r) => <RestaurantCard key={r.slug} r={r} house={housePhoto(r.slug)} />)}
           </div>
         }
       >

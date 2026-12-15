@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { CUISINES, TOWNS, type Restaurant } from "../data/seed";
+import { tintFor, type PhotoSlug } from "../data/photos";
+import { Photo, PhotoCover } from "./Photo";
 import type { Stats } from "../lib/data";
 import { Badges } from "./badges";
 
@@ -95,19 +97,73 @@ export function VerifiedBadge({ size = "sm" }: { size?: "sm" | "lg" }) {
   );
 }
 
-export function RestaurantCard({ r, stats }: { r: Restaurant; stats?: Stats }) {
+/** Watermark on a listing that has no owner photo yet. */
+function Cutlery() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="absolute -right-3 -top-3 size-28 text-white/15" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 2v8a2 2 0 0 0 2 2 2 2 0 0 0 2-2V2M9 12v10M5 2v5M9 2v5" />
+      <path d="M17 2c-1.7 1.6-2.5 3.7-2.5 6 0 1.9 1 3 2.5 3.2V22" />
+    </svg>
+  );
+}
+
+export function RestaurantCard({ r, stats, photo, house }: { r: Restaurant; stats?: Stats; photo?: { url: string; caption: string | null }; house?: PhotoSlug }) {
   return (
     <Link
       href={`/restaurants/${r.slug}`}
-      className="flex flex-col gap-1 rounded-xl border border-line p-4 hover:border-brand"
+      className="group photo-tile flex flex-col rounded-2xl border border-line bg-white overflow-hidden transition hover:border-brand hover:shadow-[0_14px_34px_-18px_rgb(38_34_31/0.55)]"
     >
-      {r.featured ? <span className="text-xs font-semibold tracking-wide text-[#595959]">SPONSORED</span> : null}
-      <span className="font-display font-semibold text-lg leading-snug">{r.name}</span>
-      <Badges pick={r.pick} claimed={r.claimed} stats={stats} />
-      <span className="text-sm text-muted">{cuisineLine(r)}{r.price ? ` · ${r.price}` : ""}</span>
-      <RatingLine stats={stats} />
-      {r.offer ? <span className="text-sm font-semibold text-go-dark">Offer: {r.offer}</span> : null}
+      <span className="relative block aspect-[16/10] overflow-hidden">
+        {photo ? (
+          /* eslint-disable-next-line @next/next/no-img-element -- owner uploads are already resized to 1600px on upload */
+          <img src={photo.url} alt={photo.caption ?? `${r.name} in ${TOWNS[r.town] ?? r.town}`} loading="lazy" decoding="async" className="size-full object-cover" />
+        ) : house ? (
+          <Photo slug={house} ratio="card" sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="size-full object-cover" />
+        ) : (
+          <span className={`plate relative size-full flex items-end p-3.5 bg-gradient-to-br ${tintFor(r.cuisines)}`}>
+            <Cutlery />
+            <span className="relative font-display font-extrabold text-white text-xl leading-tight drop-shadow-[0_2px_6px_rgb(0_0_0/0.45)]">
+              {r.cuisines.map((k) => CUISINES[k]).filter(Boolean)[0] ?? "Branson dining"}
+            </span>
+          </span>
+        )}
+        <span className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+          {r.featured ? <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold tracking-wide text-[#595959]">SPONSORED</span> : null}
+          {r.pick ? <span className="rounded-full bg-brand px-2.5 py-1 text-[11px] font-bold tracking-wide text-white">STAFF PICK</span> : null}
+        </span>
+        {r.offer ? (
+          <span className="absolute bottom-0 inset-x-0 bg-coupon text-coupon-ink px-3.5 py-1.5 text-sm font-bold truncate">{r.offer}</span>
+        ) : null}
+      </span>
+      <span className="flex flex-col gap-1 p-4">
+        <span className="font-display font-bold text-lg leading-snug group-hover:text-brand">{r.name}</span>
+        <Badges pick={r.pick} claimed={r.claimed} stats={stats} />
+        <span className="text-sm text-muted">{cuisineLine(r)}{r.price ? ` \u00b7 ${r.price}` : ""}</span>
+        <RatingLine stats={stats} />
+      </span>
     </Link>
+  );
+}
+
+/** A square photo that links to a cuisine, with the name burned into the bottom. */
+export function CravingTile({ slug, label, photo, priority }: { slug: string; label: string; photo: PhotoSlug; priority?: boolean }) {
+  return (
+    <Link href={`/cuisine/${slug}`} className="photo-tile group relative block aspect-square rounded-2xl overflow-hidden ring-1 ring-black/5">
+      <PhotoCover slug={photo} ratio="square" sizes="(min-width:1024px) 20vw, (min-width:640px) 33vw, 45vw" priority={priority} />
+      <span className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5">
+        <span className="block font-display font-extrabold text-white text-[15px] sm:text-lg leading-tight drop-shadow-[0_2px_6px_rgb(0_0_0/0.6)]">{label}</span>
+      </span>
+      <span aria-hidden="true" className="absolute inset-0 ring-inset ring-brand/0 group-hover:ring-4 group-hover:ring-brand/80 rounded-2xl transition" />
+    </Link>
+  );
+}
+
+/** Section heading with the brand rule under it. */
+export function Heading({ id, children, tone = "ink" }: { id?: string; children: React.ReactNode; tone?: "ink" | "white" }) {
+  return (
+    <h2 id={id} className={`rule-brand font-display font-extrabold text-2xl sm:text-[2rem] leading-tight ${tone === "white" ? "text-white" : ""}`}>
+      {children}
+    </h2>
   );
 }
 

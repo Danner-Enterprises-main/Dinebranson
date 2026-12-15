@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CUISINES, TOWNS, type Restaurant } from "../data/seed";
 import { RestaurantCard } from "./ui";
+import { housePhoto } from "../data/photos";
 
 export default function Directory({ restaurants }: { restaurants: Restaurant[] }) {
   const params = useSearchParams();
@@ -49,7 +50,7 @@ export default function Directory({ restaurants }: { restaurants: Restaurant[] }
         {results.length} {results.length === 1 ? "restaurant" : "restaurants"}
       </p>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {results.map((r) => <RestaurantCard key={r.slug} r={r} />)}
+        {results.map((r) => <RestaurantCard key={r.slug} r={r} house={housePhoto(r.slug)} />)}
       </div>
       {results.length === 0 ? <p>No restaurants match. Try a different word or clear the filters.</p> : null}
     </div>
