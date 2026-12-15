@@ -102,9 +102,9 @@ export default async function Home() {
           </div>
 
           <Link href="/coupons" data-track="coupon_cta_click" data-track-item="home-hero" aria-label="Claim your Branson coupons" className="group relative block max-w-md w-full mx-auto lg:mx-0 lg:justify-self-end pt-6">
-            <span aria-hidden="true" className="ticket ticket-paper ticket-in absolute inset-x-6 top-0 h-24 px-7 pt-3.5 font-display font-extrabold text-coupon-ink" style={{ ["--tilt" as string]: "-5deg", animationDelay: "0.05s" }}>Shows</span>
-            <span aria-hidden="true" className="ticket ticket-paper ticket-in absolute inset-x-3 top-8 h-24 px-7 pt-3.5 font-display font-extrabold text-coupon-ink text-right" style={{ ["--tilt" as string]: "3.5deg", animationDelay: "0.15s" }}>Attractions</span>
-            <span className="ticket shine ticket-in relative flex flex-col gap-3 px-7 sm:px-9 py-7 sm:py-8 mt-14 shadow-[0_24px_60px_rgb(0_0_0/0.55)]" style={{ animationDelay: "0.28s" }}>
+            <span aria-hidden="true" className="ticket ticket-paper ticket-in absolute inset-x-6 top-0 h-24 px-7 pt-2 font-display font-extrabold text-coupon-ink text-right" style={{ ["--tilt" as string]: "-5deg", animationDelay: "0.05s" }}>Dining Coupons</span>
+            <span aria-hidden="true" className="ticket ticket-paper ticket-in absolute inset-x-3 top-9 h-24 px-7 pt-3.5 font-display font-extrabold text-coupon-ink text-right" style={{ ["--tilt" as string]: "3.5deg", animationDelay: "0.15s" }}>Attractions</span>
+            <span className="ticket shine ticket-in relative flex flex-col gap-3 px-7 sm:px-9 py-7 sm:py-8 mt-15 shadow-[0_24px_60px_rgb(0_0_0/0.55)]" style={{ animationDelay: "0.28s" }}>
               <span className="flex items-center gap-2 font-semibold"><Scissors size={20} /> Free for Branson visitors</span>
               <span className="font-display font-extrabold text-3xl sm:text-4xl leading-[1.05]">Branson coupons and local offers</span>
               <span className="text-[17px]">Tell us about your trip. We search Branson coupon guides and member discount networks, like AAA, AARP and military, and apply what you qualify for.</span>
