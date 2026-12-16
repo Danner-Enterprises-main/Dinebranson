@@ -25,6 +25,8 @@ export type Coupon = {
   redemptionLimit: number | null;
   perPersonLimit: number | null;
   status: CouponStatus;
+  /** Decided when the row is read, because a prerender may not read the clock. */
+  startsLater: boolean;
 };
 
 export const DISCOUNT_KINDS: Record<DiscountKind, string> = {
@@ -55,6 +57,7 @@ const row = (c: Record<string, unknown>): Coupon => ({
   redemptionLimit: (c.redemption_limit ?? null) as number | null,
   perPersonLimit: (c.per_person_limit ?? null) as number | null,
   status: (c.status ?? "draft") as CouponStatus,
+  startsLater: Boolean(c.starts_on && (c.starts_on as string) > (c.__today as string)),
 });
 
 const SELECT =
@@ -78,7 +81,7 @@ export async function getCouponsFor(restaurantId: string): Promise<Coupon[]> {
     .order("sort");
   const today = new Date().toISOString().slice(0, 10);
   return (data ?? [])
-    .map(row)
+    .map((c) => row({ ...c, __today: today }))
     .filter((c) => (!c.startsOn || c.startsOn <= today) && (!c.endsOn || c.endsOn >= today));
 }
 
@@ -114,9 +117,9 @@ const day = (iso: string) =>
 
 /** "Through Mar 31, 2027" — how long it runs on the site. */
 export function runsUntil(c: Coupon): string | null {
-  if (c.endsOn && c.startsOn && c.startsOn > new Date().toISOString().slice(0, 10)) return `${day(c.startsOn)} to ${day(c.endsOn)}`;
+  if (c.endsOn && c.startsOn && c.startsLater) return `${day(c.startsOn)} to ${day(c.endsOn)}`;
   if (c.endsOn) return `Through ${day(c.endsOn)}`;
-  if (c.startsOn && c.startsOn > new Date().toISOString().slice(0, 10)) return `From ${day(c.startsOn)}`;
+  if (c.startsOn && c.startsLater) return `From ${day(c.startsOn)}`;
   return null;
 }
 

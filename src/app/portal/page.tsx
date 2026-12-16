@@ -42,6 +42,7 @@ async function Portal({ searchParams }: { searchParams: Promise<Record<string, s
       </div>
     );
   }
+  const today = new Date().toISOString().slice(0, 10);
   const { data: coupons } = await supabase.from("business_coupons").select(COUPON_SELECT).order("sort");
   const { data: owned } = await supabase
     .from("restaurant_owners")
@@ -189,7 +190,7 @@ async function Portal({ searchParams }: { searchParams: Promise<Record<string, s
               <CouponManager
                 restaurantId={r.id}
                 slug={r.slug}
-                coupons={(coupons ?? []).map(couponRow).filter((c) => c.restaurantId === r.id)}
+                coupons={(coupons ?? []).map((c) => couponRow({ ...c, __today: today })).filter((c) => c.restaurantId === r.id)}
               />
             </div>
 
