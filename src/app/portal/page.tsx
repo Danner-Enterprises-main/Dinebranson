@@ -8,6 +8,8 @@ import { FEATURES, PRICES, TOWNS, type HoursJson } from "../../data/seed";
 import { DAYS } from "../../lib/hours";
 import { supabaseServer } from "../../lib/supabase/server";
 import { replyToReview, signOut, updateListing } from "./actions";
+import CouponManager from "../../components/CouponManager";
+import { COUPON_SELECT, couponRow } from "../../lib/coupons";
 
 export const metadata: Metadata = { title: "Owner portal", robots: { index: false } };
 
@@ -40,6 +42,7 @@ async function Portal({ searchParams }: { searchParams: Promise<Record<string, s
       </div>
     );
   }
+  const { data: coupons } = await supabase.from("business_coupons").select(COUPON_SELECT).order("sort");
   const { data: owned } = await supabase
     .from("restaurant_owners")
     .select("restaurants(id,slug,name,town,description,address,zip,phone,phone_alt,website,menu_url,price,features,hours,hours_json,offer)")
@@ -181,6 +184,14 @@ async function Portal({ searchParams }: { searchParams: Promise<Record<string, s
 
             <h3 className={h3}>Photos</h3>
             <PhotoManager restaurantId={r.id} slug={r.slug} baseUrl={baseUrl} initial={photos.filter((p) => p.restaurant_id === r.id)} />
+
+            <div className="pt-2">
+              <CouponManager
+                restaurantId={r.id}
+                slug={r.slug}
+                coupons={(coupons ?? []).map(couponRow).filter((c) => c.restaurantId === r.id)}
+              />
+            </div>
 
             <h3 className={h3}>Reviews</h3>
             {mine.length === 0 ? <p className="text-muted">No published reviews yet. Invite diners to review you on your public page.</p> : null}

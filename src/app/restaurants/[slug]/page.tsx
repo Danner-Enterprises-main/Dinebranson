@@ -10,7 +10,9 @@ import ReviewList from "../../../components/ReviewList";
 import ShareButton from "../../../components/ShareButton";
 import { Badges, FeatureChip } from "../../../components/badges";
 import { housePhotos } from "../../../data/photos";
-import { abs, breadcrumbLd, ld, og } from "../../../lib/seo";
+import { abs, og } from "../../../lib/seo";
+import BusinessCoupons from "../../../components/BusinessCoupons";
+import { couponOfferLd, getRunningCoupons } from "../../../lib/coupons";
 
 type Props = { params: Promise<{ slug: string }> };
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
@@ -54,6 +56,7 @@ export default async function RestaurantPage({ params }: Props) {
     .slice(0, 3);
 
   const [allPhotos, allReviews, stats] = await Promise.all([getAllPhotos(), getAllReviews(), getStats()]);
+  const running = (await getRunningCoupons()).filter((c) => c.restaurantId === r.id);
   const owner = allPhotos.filter((p) => p.restaurantId === r.id).map((p) => ({ id: p.id, url: p.url, caption: p.caption as string | null }));
   const photos = [...owner, ...housePhotos(r.slug)];
   const reviews = allReviews.filter((v) => v.restaurantId === r.id);
@@ -61,7 +64,15 @@ export default async function RestaurantPage({ params }: Props) {
   const hrs = hoursRows(r.hoursJson);
   const kinds = r.cuisines.map((c) => CUISINES[c]).filter(Boolean);
   const feats = (r.features ?? []).map((f) => FEATURES[f]).filter(Boolean);
-  const about = `${r.name} is ${kinds.length ? `${/^[aeiou]/i.test(kinds[0]) ? "an" : "a"} ${kinds.join(" and ").toLowerCase()} spot` : "a restaurant"} in ${town}, Missouri${town === "Branson" ? "" : ", in the Branson lakes area"}.`;
+  // Shown only until the owner writes their own. Built from facts already on
+  // the listing, with the street for orientation; nothing here is invented.
+  const street = r.address?.replace(/^\s*[\d-]+\s+/, "").replace(/,?\s*(ste|suite|unit|#|bldg).*$/i, "").trim();
+  const about = [
+    `${r.name} is ${kinds.length ? `${/^[aeiou]/i.test(kinds[0]) ? "an" : "a"} ${kinds.join(" and ").toLowerCase()} spot` : "a restaurant"} in ${town}, Missouri`,
+    town === "Branson" ? "" : ", in the Branson lakes area",
+    street ? `, on ${street}` : "",
+    ".",
+  ].join("");
 
   const missing = [
     !photos.length && "photos",
@@ -85,6 +96,7 @@ export default async function RestaurantPage({ params }: Props) {
     priceRange: r.price ?? undefined,
     image: photos.length ? photos.slice(0, 6).map((p) => (p.url.startsWith("/") ? `${site}${p.url}` : p.url)) : undefined,
     openingHoursSpecification: hoursSchema(r.hoursJson),
+    makesOffer: running.length ? running.map((c) => couponOfferLd(c, { name: r.name, slug: r.slug })) : undefined,
     aggregateRating: st ? { "@type": "AggregateRating", ratingValue: st.avg, reviewCount: st.count, bestRating: 5, worstRating: 1 } : undefined,
     review: reviews.slice(0, 10).map((v) => ({
       "@type": "Review",
@@ -108,9 +120,9 @@ export default async function RestaurantPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 flex flex-col gap-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd([{ name: "Restaurants", path: "/restaurants" }, { name: TOWNS[r.town] ?? "Branson", path: `/towns/${r.town}` }, { name: r.name, path: `/restaurants/${r.slug}` }])) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, "\\u003c") }} />
+      {running.length ? <div className="pt-1"><BusinessCoupons coupons={running} name={r.name} /></div> : null}
       <nav aria-label="Breadcrumb" className="text-sm text-muted flex flex-wrap gap-x-1.5">
         <Link href="/restaurants" className="underline">Restaurants</Link><span aria-hidden="true">/</span>
         <Link href={`/towns/${r.town}`} className="underline">{town}</Link>

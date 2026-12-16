@@ -119,3 +119,80 @@ export async function signOut() {
   if (supabase) await supabase.auth.signOut();
   redirect("/portal");
 }
+
+const num = (v: FormDataEntryValue | null, max: number) => {
+  const n = Number(String(v ?? "").trim());
+  return Number.isFinite(n) && n > 0 && n <= max ? n : null;
+};
+const date = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? "").trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+};
+const time = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? "").trim();
+  return TIME.test(s) ? s : null;
+};
+const KINDS = ["percent", "amount", "bogo", "freebie", "other"];
+const STATUSES = ["draft", "live", "paused"];
+
+/** Create or update one of this restaurant's coupons. RLS enforces ownership. */
+export async function saveCoupon(formData: FormData) {
+  const supabase = await supabaseServer();
+  if (!supabase) return;
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect("/portal");
+
+  const id = clip(formData.get("coupon_id"), 40);
+  const restaurant_id = String(formData.get("restaurant_id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const kind = String(formData.get("discount_kind") ?? "other");
+  const status = String(formData.get("status") ?? "draft");
+  const days = formData.getAll("valid_days").map((d) => Number(d)).filter((d) => d >= 0 && d <= 6);
+
+  const title = clip(formData.get("title"), 80);
+  if (!title) redirect("/portal?coupon=0#coupons");
+
+  const starts_on = date(formData.get("starts_on"));
+  const ends_on = date(formData.get("ends_on"));
+  // The database rejects a backwards window too, but catching it here gives a
+  // useful message instead of a failed save.
+  if (starts_on && ends_on && ends_on < starts_on) redirect("/portal?coupon=dates#coupons");
+
+  const fields = {
+    restaurant_id,
+    title,
+    details: clip(formData.get("details"), 400),
+    code: clip(formData.get("code"), 24),
+    terms: clip(formData.get("terms"), 600),
+    discount_kind: KINDS.includes(kind) ? kind : "other",
+    discount_value: kind === "percent" || kind === "amount" ? num(formData.get("discount_value"), 100000) : null,
+    starts_on,
+    ends_on,
+    valid_days: days.length && days.length < 7 ? days : null,
+    valid_from_time: time(formData.get("valid_from_time")),
+    valid_to_time: time(formData.get("valid_to_time")),
+    redemption_limit: num(formData.get("redemption_limit"), 1000000),
+    per_person_limit: num(formData.get("per_person_limit"), 100),
+    status: STATUSES.includes(status) ? status : "draft",
+    updated_at: new Date().toISOString(),
+  };
+
+  const { error } = id
+    ? await supabase.from("business_coupons").update(fields).eq("id", id)
+    : await supabase.from("business_coupons").insert(fields);
+
+  if (!error) revalidatePath(`/restaurants/${slug}`);
+  redirect(`/portal?coupon=${error ? "0" : "1"}#coupons`);
+}
+
+export async function deleteCoupon(formData: FormData) {
+  const supabase = await supabaseServer();
+  if (!supabase) return;
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect("/portal");
+  const id = String(formData.get("coupon_id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const { error } = await supabase.from("business_coupons").delete().eq("id", id);
+  if (!error) revalidatePath(`/restaurants/${slug}`);
+  redirect(`/portal?coupon=${error ? "0" : "deleted"}#coupons`);
+}
