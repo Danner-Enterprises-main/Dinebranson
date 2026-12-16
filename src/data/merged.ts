@@ -38,4 +38,8 @@ export const MERGED_RESTAURANTS: Record<string, string> = {
   "wheelhouse-catfish-wings-the": "the-wheel-house-restaurant-catfish-and-wings",
   "wildwood-bistro": "wildwood-bar",
   "worman-house": "the-worman-house",
+  // Dec 2026 launch audit. The stub held no address, phone, website, coordinates
+  // or source id, and its own name places it at Tanger Outlets, where the keeper
+  // record (300 Tanger Blvd #218) already sits.
+  "aw-all-american-food-at-tanger-outlets": "aandw-restaurants",
 };
