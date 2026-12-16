@@ -42,14 +42,26 @@ export default async function DinnerShowsPage() {
         <h2 className="font-display font-semibold text-2xl">Dinner shows in Branson</h2>
         <ul className="flex flex-col gap-3">
           {DINNER_SHOWS.map((s) => (
-            <li key={s.name} className="rounded-xl border border-line p-4 flex flex-col gap-1">
+            <li key={s.name} className="rounded-xl border border-line p-4 flex flex-col gap-2">
               <span className="text-xs font-semibold tracking-wide text-[#595959] uppercase">{s.kind}</span>
               <h3 className="font-display font-semibold text-xl">{s.name}</h3>
               <p className="text-muted">{s.about}</p>
+              <a
+                href={s.url}
+                data-track="dinner_show_click"
+                data-track-item={s.name}
+                className="self-start min-h-11 px-4 flex items-center rounded-[10px] bg-brand text-white font-semibold hover:bg-brand-dark"
+              >
+                Check dates &amp; tickets
+              </a>
             </li>
           ))}
         </ul>
-        <p className="text-sm text-muted">Shows, casts and schedules change by season. Confirm dates and menus with the show before you go.</p>
+        <p className="text-sm text-muted">
+          Shows, casts and schedules change by season. Confirm dates and menus with the show before you go.
+          Ticket prices on BransonShowTickets are shown before a tax recovery fee of 10%, which is added at
+          checkout. Dinner is included in the ticket for each show listed here.
+        </p>
       </section>
 
       {listed.length ? (

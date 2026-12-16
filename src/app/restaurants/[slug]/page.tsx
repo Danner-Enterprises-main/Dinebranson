@@ -88,7 +88,6 @@ export default async function RestaurantPage({ params }: Props) {
     !r.address && "a street address",
     !r.menuUrl && "a menu",
   ].filter((x): x is string => !!x);
-  const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0]);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -211,10 +210,10 @@ export default async function RestaurantPage({ params }: Props) {
              restaurant whose number we do not hold. */
           <p className="text-muted">
             {r.phone
-              ? "Hours have not been added yet. Call ahead to confirm."
+              ? "Call ahead to confirm hours before you go."
               : r.website
-                ? "Hours have not been added yet. Check the restaurant's own website before you go."
-                : "Hours have not been added yet."}
+                ? "Check the restaurant's own website for current hours before you go."
+                : "Confirm hours with the restaurant before you go."}
           </p>
         ) : null}
         <p className="text-muted">{[r.address, `${town}, MO${r.zip ? ` ${r.zip}` : ""}`].filter(Boolean).join(", ")}</p>
@@ -233,11 +232,10 @@ export default async function RestaurantPage({ params }: Props) {
       {!r.claimed && r.status !== "closed" ? (
         <section aria-labelledby="claim" className={`rounded-2xl p-5 flex flex-col gap-3 ${missing.length ? "bg-sand border-2 border-brand" : "border border-line"}`}>
           <h2 id="claim" className="font-display font-extrabold text-xl sm:text-2xl">Is this your business? Claim your listing</h2>
-          {missing.length ? (
-            <p>This page is missing {list(missing)}. Owners and managers can add them free in a few minutes, and reply to reviews.</p>
-          ) : (
-            <p className="text-muted">Owners and managers can update this page free: hours, photos, menu link, a current offer and replies to reviews.</p>
-          )}
+          <p className={missing.length ? undefined : "text-muted"}>
+            Owners and managers can add hours, photos, a menu link and a current offer free in a few
+            minutes, run coupons, and reply to reviews.
+          </p>
           <div className="flex flex-wrap gap-2">
             <Link href={`/claim/${r.slug}`} data-track="claim_start" data-track-item={r.slug} className="min-h-12 px-5 flex items-center rounded-[10px] bg-brand text-white font-semibold hover:bg-brand-dark">Claim this listing free</Link>
             <ShareButton title={`${r.name} on DineBranson`} text={`Is this your restaurant? Claim your free DineBranson page and add your photos, hours and menu.`} item={r.slug} />
