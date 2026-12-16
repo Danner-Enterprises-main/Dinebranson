@@ -12,7 +12,7 @@ import { Badges, FeatureChip } from "../../../components/badges";
 import { housePhotos } from "../../../data/photos";
 import { abs, og } from "../../../lib/seo";
 import BusinessCoupons from "../../../components/BusinessCoupons";
-import { couponOfferLd, getRunningCoupons } from "../../../lib/coupons";
+import { couponOfferLd, getCouponsFor } from "../../../lib/coupons";
 
 type Props = { params: Promise<{ slug: string }> };
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
@@ -56,7 +56,7 @@ export default async function RestaurantPage({ params }: Props) {
     .slice(0, 3);
 
   const [allPhotos, allReviews, stats] = await Promise.all([getAllPhotos(), getAllReviews(), getStats()]);
-  const running = (await getRunningCoupons()).filter((c) => c.restaurantId === r.id);
+  const running = await getCouponsFor(r.id);
   const owner = allPhotos.filter((p) => p.restaurantId === r.id).map((p) => ({ id: p.id, url: p.url, caption: p.caption as string | null }));
   const photos = [...owner, ...housePhotos(r.slug)];
   const reviews = allReviews.filter((v) => v.restaurantId === r.id);

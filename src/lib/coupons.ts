@@ -60,16 +60,23 @@ const row = (c: Record<string, unknown>): Coupon => ({
 const SELECT =
   "id,restaurant_id,title,details,code,terms,discount_kind,discount_value,starts_on,ends_on,valid_days,valid_from_time,valid_to_time,redemption_limit,per_person_limit,status";
 
-/** Every coupon running right now, for the public pages. RLS hides drafts. */
-export async function getRunningCoupons(): Promise<Coupon[]> {
+/**
+ * The coupons one restaurant is running right now. Keyed per restaurant so the
+ * cache entry belongs to that listing, and so a page fetches only its own rows.
+ * Row-level security hides drafts and paused coupons from the public key.
+ */
+export async function getCouponsFor(restaurantId: string): Promise<Coupon[]> {
   "use cache";
   cacheLife("minutes");
   if (!url || !key) return [];
   const supabase = createClient(url, key, { auth: { persistSession: false } });
+  const { data } = await supabase
+    .from("business_coupons")
+    .select(SELECT)
+    .eq("restaurant_id", restaurantId)
+    .eq("status", "live")
+    .order("sort");
   const today = new Date().toISOString().slice(0, 10);
-  const { data } = await supabase.from("business_coupons").select(SELECT).eq("status", "live").order("sort");
-  // Two chained .or() calls do not AND the way they read, so the date window is
-  // applied here instead. Row-level security already hides anything not live.
   return (data ?? [])
     .map(row)
     .filter((c) => (!c.startsOn || c.startsOn <= today) && (!c.endsOn || c.endsOn >= today));
