@@ -67,14 +67,12 @@ export async function getRunningCoupons(): Promise<Coupon[]> {
   if (!url || !key) return [];
   const supabase = createClient(url, key, { auth: { persistSession: false } });
   const today = new Date().toISOString().slice(0, 10);
-  const { data } = await supabase
-    .from("business_coupons")
-    .select(SELECT)
-    .eq("status", "live")
-    .or(`starts_on.is.null,starts_on.lte.${today}`)
-    .or(`ends_on.is.null,ends_on.gte.${today}`)
-    .order("sort");
-  return (data ?? []).map(row);
+  const { data } = await supabase.from("business_coupons").select(SELECT).eq("status", "live").order("sort");
+  // Two chained .or() calls do not AND the way they read, so the date window is
+  // applied here instead. Row-level security already hides anything not live.
+  return (data ?? [])
+    .map(row)
+    .filter((c) => (!c.startsOn || c.startsOn <= today) && (!c.endsOn || c.endsOn >= today));
 }
 
 export const couponRow = row;
