@@ -112,6 +112,9 @@ export const RESTAURANT_PHOTOS: Record<string, PhotoSlug[]> = {
     "table-spread", "steak-filet", "cobb-salad", "strawberry-salad",
     "french-dip", "pesto-salmon", "wings", "burger-fries", "brownie-sundae",
   ],
+  // Drew supplied these as The Branson Pizza Company's own pizzas, so they sit
+  // on its listing as well as doing duty as pizza-italian category art.
+  "the-branson-pizza-company": ["pizza-pepperoni", "pizza-veggie"],
   "rock-island-grill-and-tiki-bar": [
     "lake-pool-sunset", "pool-swim-bar", "tiki-bar", "grill-bar",
     "pool-wide", "food-truck", "cocktail",
