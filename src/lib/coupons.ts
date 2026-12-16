@@ -68,6 +68,19 @@ const SELECT =
  * cache entry belongs to that listing, and so a page fetches only its own rows.
  * Row-level security hides drafts and paused coupons from the public key.
  */
+/**
+ * Today's date in Branson. A coupon's window is the restaurant's day: using UTC
+ * would start a Dec 16 offer at 6pm on Dec 15 local, and end one six hours late.
+ */
+export function bransonToday(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Chicago",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 export async function getCouponsFor(restaurantId: string): Promise<Coupon[]> {
   "use cache";
   cacheLife("minutes");
@@ -79,7 +92,7 @@ export async function getCouponsFor(restaurantId: string): Promise<Coupon[]> {
     .eq("restaurant_id", restaurantId)
     .eq("status", "live")
     .order("sort");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = bransonToday();
   return (data ?? [])
     .map((c) => row({ ...c, __today: today }))
     .filter((c) => (!c.startsOn || c.startsOn <= today) && (!c.endsOn || c.endsOn >= today));

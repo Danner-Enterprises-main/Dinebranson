@@ -21,9 +21,11 @@ const nextConfig: NextConfig = {
       ...Object.entries(MERGED_RESTAURANTS).map(([from, to]) => ({
         source: `/restaurants/${from}`, destination: `/restaurants/${to}`, permanent: true,
       })),
-      // burgers-fast-food was split into burgers and fast-food; buffet has no listings.
+      // burgers-fast-food was split into burgers and fast-food.
+      // /cuisine/buffet is NOT redirected: it renders an explicit unavailable page
+      // with alternatives, because bouncing it to /restaurants silently reset the
+      // visitor to "All food" with no explanation.
       { source: "/cuisine/burgers-fast-food", destination: "/cuisine/burgers", permanent: true },
-      { source: "/cuisine/buffet", destination: "/restaurants", permanent: true },
       { source: "/cuisine/dinner-show", destination: "/dinner-shows", permanent: true },
       { source: "/default.aspx", destination: "/", permanent: true },
       { source: "/blog", destination: "/guides", permanent: false },

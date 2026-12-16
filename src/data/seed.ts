@@ -178,3 +178,36 @@ export const SEED: Restaurant[] = rows.map(([oldId, slug, name, town, cuisines, 
   cuisines,
   status: closed ? "closed" : "published",
 }));
+
+/**
+ * Resolve navigation slugs against CUISINES, so a slug with no label can never
+ * render as a nameless link. Loud in development, skipped in production: the
+ * "buffet" entry shipped as a 35px anchor with no accessible name because the
+ * header kept its own list and nothing checked it against this registry.
+ */
+export function navCuisines(slugs: string[]): Array<[string, string]> {
+  const out: Array<[string, string]> = [];
+  for (const slug of slugs) {
+    const label = CUISINES[slug];
+    if (!label) {
+      if (process.env.NODE_ENV !== "production") {
+        throw new Error(`Navigation lists cuisine "${slug}", which has no label in CUISINES.`);
+      }
+      continue;
+    }
+    out.push([slug, label]);
+  }
+  return out;
+}
+
+/**
+ * Slugs that used to be categories and now have no inventory. They get an
+ * explicit unavailable page with alternatives, never a silent reset to All food.
+ */
+export const RETIRED_CUISINES: Record<string, { label: string; reason: string; instead: Array<[string, string]> }> = {
+  buffet: {
+    label: "Buffets",
+    reason: "We do not list buffets as a category of their own. Branson's buffet restaurants are filed under the food they serve, so you will find them in the categories below.",
+    instead: [["american", "American"], ["bar-grill", "Bars and grills"], ["barbecue", "Barbecue"]],
+  },
+};

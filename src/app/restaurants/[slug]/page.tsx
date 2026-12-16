@@ -66,13 +66,18 @@ export default async function RestaurantPage({ params }: Props) {
   const feats = (r.features ?? []).map((f) => FEATURES[f]).filter(Boolean);
   // Shown only until the owner writes their own. Built from facts already on
   // the listing, with the street for orientation; nothing here is invented.
-  const street = r.address?.replace(/^\s*[\d-]+\s+/, "").replace(/,?\s*(ste|suite|unit|#|bldg).*$/i, "").trim();
+  const street = streetOf(r.address, town);
+  // A location line and the cuisine labels as curated, instead of a generated
+  // sentence. "a cafes and bakeries spot" read as broken English, and
+  // lowercasing the labels threw away capitalisation the registry gets right.
   const about = [
-    `${r.name} is ${kinds.length ? `${/^[aeiou]/i.test(kinds[0]) ? "an" : "a"} ${kinds.join(" and ").toLowerCase()} spot` : "a restaurant"} in ${town}, Missouri`,
-    town === "Branson" ? "" : ", in the Branson lakes area",
-    street ? `, on ${street}` : "",
-    ".",
-  ].join("");
+    [`${r.name} · ${street ? `${street}, ` : ""}${town}, MO`, town === "Branson" ? null : "Branson lakes area"]
+      .filter(Boolean)
+      .join(" · "),
+    kinds.length ? `${kinds.join(" · ")}.` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const missing = [
     !photos.length && "photos",
@@ -240,4 +245,21 @@ export default async function RestaurantPage({ params }: Props) {
       <p className="text-sm text-muted">Something wrong on this page? <Link href={`/contact?about=${r.slug}`} className="underline">Report a problem with this listing</Link>.</p>
     </div>
   );
+}
+
+/**
+ * The street, only when the address really starts with a house number and what
+ * follows is not just the town repeated. Sparse records hold "Branson" and
+ * nothing else, which would otherwise be printed as a street name.
+ */
+function streetOf(address: string | null | undefined, town: string): string | null {
+  if (!address) return null;
+  const numbered = address.match(/^\s*[\d-]+\s+(.*)$/);
+  if (!numbered) return null;
+  const rest = numbered[1]
+    .replace(/,?\s*(ste|suite|unit|#|bldg).*$/i, "")
+    .replace(/,.*$/, "")
+    .trim();
+  if (!rest || rest.toLowerCase() === town.toLowerCase()) return null;
+  return rest;
 }

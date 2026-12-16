@@ -2,13 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CUISINES, TOWNS } from "../data/seed";
+import { navCuisines, TOWNS } from "../data/seed";
 import { Scissors } from "./ui";
 
 const PHONE = "(888) 995-8717";
 const TEL = "tel:8889958717";
 
-const FOOD = ["american", "breakfast", "barbecue", "steak", "seafood", "mexican", "pizza-italian", "burgers", "buffet", "coffee", "ice-cream-sweets", "fine-dining"];
+// Buffet left this list in Dec 2026: it has no listings, and with no label in
+// CUISINES it rendered as an anchor with no accessible name.
+const FOOD = navCuisines(["american", "breakfast", "barbecue", "steak", "seafood", "mexican", "pizza-italian", "burgers", "coffee", "ice-cream-sweets", "fine-dining"]);
 const TOWN = ["branson", "hollister", "branson-west", "kimberling-city", "indian-point", "ridgedale", "forsyth", "reeds-spring"];
 const MORE: [string, string, string][] = [
   ["/best", "Staff Top Picks", "Where our team eats"],
@@ -48,7 +50,9 @@ export default function SiteHeader() {
   const close = () => { setOpen(false); setMobile(false); };
   const link = "py-3 hover:underline underline-offset-4";
   const col = "font-display font-semibold text-[13px] tracking-wide text-muted mb-2";
-  const item = "block py-1.5 text-[15px] text-ink hover:text-brand hover:underline";
+  // min-h-11 keeps every target at 44px and keeps rows even when a long label
+  // wraps; "Breakfast and brunch" was making its row 57px against Barbecue's 35px.
+  const item = "flex min-h-11 items-center py-1.5 text-[15px] text-ink hover:text-brand hover:underline";
 
   return (
     <header ref={wrap} className="bg-brand text-white sticky top-0 z-40 shadow-[0_2px_0_rgb(0_0_0/0.12)]">
@@ -86,11 +90,11 @@ export default function SiteHeader() {
 
       {open ? (
         <div id="mega" onMouseEnter={enter} onMouseLeave={leave} className="menu-in hidden lg:block absolute inset-x-0 top-full bg-white text-ink border-b-4 border-coupon shadow-[0_18px_40px_rgb(0_0_0/0.18)]">
-          <div className="mx-auto max-w-6xl px-4 py-7 grid grid-cols-[1.25fr_0.8fr_1.1fr_1.35fr] gap-8">
+          <div className="mx-auto max-w-6xl px-4 py-7 grid grid-cols-[1.5fr_0.75fr_1fr_1.25fr] gap-8">
             <div>
               <p className={col}>By food</p>
-              <div className="grid grid-cols-2 gap-x-4">
-                {FOOD.map((s) => <Link key={s} href={`/cuisine/${s}`} onClick={close} className={item}>{CUISINES[s]}</Link>)}
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-6 items-start">
+                {FOOD.map(([s, label]) => <Link key={s} href={`/cuisine/${s}`} onClick={close} className={item}>{label}</Link>)}
               </div>
               <Link href="/restaurants" onClick={close} className="inline-block mt-3 font-semibold text-brand underline">All restaurants</Link>
             </div>
@@ -125,7 +129,7 @@ export default function SiteHeader() {
             <div>
               <p className={col}>By food</p>
               <div className="flex flex-wrap gap-2">
-                {FOOD.map((s) => <Link key={s} href={`/cuisine/${s}`} onClick={close} className="min-h-11 px-3.5 flex items-center rounded-full bg-sand">{CUISINES[s]}</Link>)}
+                {FOOD.map(([s, label]) => <Link key={s} href={`/cuisine/${s}`} onClick={close} className="min-h-11 px-3.5 flex items-center rounded-full bg-sand">{label}</Link>)}
               </div>
             </div>
           </div>

@@ -9,7 +9,7 @@ import { DAYS } from "../../lib/hours";
 import { supabaseServer } from "../../lib/supabase/server";
 import { replyToReview, signOut, updateListing } from "./actions";
 import CouponManager from "../../components/CouponManager";
-import { COUPON_SELECT, couponRow } from "../../lib/coupons";
+import { bransonToday, COUPON_SELECT, couponRow } from "../../lib/coupons";
 
 export const metadata: Metadata = { title: "Owner portal", robots: { index: false } };
 
@@ -42,7 +42,7 @@ async function Portal({ searchParams }: { searchParams: Promise<Record<string, s
       </div>
     );
   }
-  const today = new Date().toISOString().slice(0, 10);
+  const today = bransonToday();
   const { data: coupons } = await supabase.from("business_coupons").select(COUPON_SELECT).order("sort");
   const { data: owned } = await supabase
     .from("restaurant_owners")

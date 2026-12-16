@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { CUISINES, TOWNS, type Restaurant } from "../data/seed";
 import { RestaurantCard } from "./ui";
 import { housePhoto } from "../data/photos";
+import { matches } from "../lib/search";
 
 export default function Directory({ restaurants }: { restaurants: Restaurant[] }) {
   const params = useSearchParams();
@@ -12,13 +13,13 @@ export default function Directory({ restaurants }: { restaurants: Restaurant[] }
   const [town, setTown] = useState("");
 
   const results = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const needle = q.trim();
     return restaurants.filter((r) => {
       if (cuisine && !r.cuisines.includes(cuisine)) return false;
       if (town && r.town !== town) return false;
       if (!needle) return true;
-      const hay = [r.name, ...r.cuisines.map((c) => CUISINES[c] ?? c), TOWNS[r.town] ?? r.town].join(" ").toLowerCase();
-      return hay.includes(needle);
+      const hay = [r.name, ...r.cuisines.map((c) => CUISINES[c] ?? c), TOWNS[r.town] ?? r.town].join(" ");
+      return matches(hay, needle);
     });
   }, [restaurants, q, cuisine, town]);
 

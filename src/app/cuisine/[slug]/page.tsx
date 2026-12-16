@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import ListingPage from "../../../components/ListingPage";
-import { CUISINES } from "../../../data/seed";
+import { CUISINES, RETIRED_CUISINES } from "../../../data/seed";
 import { getOpenRestaurants, getStats } from "../../../lib/data";
 import { CUISINE_PHOTO } from "../../../data/photos";
 import { breadcrumbLd, itemListLd, ld, og } from "../../../lib/seo";
@@ -14,6 +15,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const retired = RETIRED_CUISINES[slug];
+  if (retired) {
+    return {
+      title: `${retired.label} in Branson, MO | DineBranson`,
+      description: retired.reason,
+      robots: { index: false, follow: true },
+      alternates: { canonical: `/cuisine/${slug}` },
+    };
+  }
   const label = CUISINES[slug];
   if (!label) return {};
   return {
@@ -26,6 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CuisinePage({ params }: Props) {
   const { slug } = await params;
+  const retired = RETIRED_CUISINES[slug];
+  if (retired) return <RetiredCuisine slug={slug} {...retired} />;
   const label = CUISINES[slug];
   if (!label) notFound();
   const [all, stats] = await Promise.all([getOpenRestaurants(), getStats()]);
@@ -47,5 +59,34 @@ export default async function CuisinePage({ params }: Props) {
       photo={CUISINE_PHOTO[slug]}
     />
   </>
+  );
+}
+
+/**
+ * A category we do not carry. It says so plainly and offers somewhere to go,
+ * rather than dropping the visitor on the full directory with their filter
+ * silently reset.
+ */
+function RetiredCuisine({ label, reason, instead }: { slug: string; label: string; reason: string; instead: Array<[string, string]> }) {
+  return (
+    <main className="mx-auto w-full max-w-3xl px-5 sm:px-8 py-14 flex flex-col gap-5">
+      <nav aria-label="Breadcrumb" className="text-sm text-muted">
+        <Link href="/restaurants" className="underline hover:text-brand">All Branson restaurants</Link>
+      </nav>
+      <h1 className="font-display font-extrabold text-3xl sm:text-4xl">{label} in Branson</h1>
+      <p className="text-lg">{reason}</p>
+      <ul className="flex flex-wrap gap-2.5">
+        {instead.map(([s, name]) => (
+          <li key={s}>
+            <Link href={`/cuisine/${s}`} className="inline-flex min-h-11 items-center rounded-full bg-sand px-4 font-semibold hover:text-brand">
+              {name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <Link href="/restaurants" className="font-semibold text-brand underline">Browse all Branson restaurants</Link>
+      </p>
+    </main>
   );
 }
