@@ -67,7 +67,7 @@ export default async function Home() {
               Where to eat in Branson,<br className="hidden sm:block" /> and how to pay less for it
             </h1>
             <p className="text-base sm:text-lg text-[#ece7e1] max-w-xl">
-              Every restaurant across Branson and the lakes, with diner reviews, hours, and coupons and special offers from local businesses.
+              Explore Branson restaurants, with hours, reviews and offers where available.
             </p>
             <form action="/restaurants" className="flex gap-2 max-w-xl">
               <label htmlFor="q" className="sr-only">Search restaurants or food</label>

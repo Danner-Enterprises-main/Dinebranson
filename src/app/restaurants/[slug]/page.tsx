@@ -13,6 +13,7 @@ import { housePhotos } from "../../../data/photos";
 import { abs, og } from "../../../lib/seo";
 import BusinessCoupons from "../../../components/BusinessCoupons";
 import { couponOfferLd, getCouponsFor } from "../../../lib/coupons";
+import { streetOf } from "../../../lib/place";
 
 type Props = { params: Promise<{ slug: string }> };
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dinebranson.com";
@@ -204,7 +205,18 @@ export default async function RestaurantPage({ params }: Props) {
           </table>
         ) : null}
         {r.hours ? <p className="whitespace-pre-line">{r.hours}</p> : null}
-        {!hrs.length && !r.hours ? <p className="text-muted">Hours have not been added yet. Call ahead to confirm.</p> : null}
+        {!hrs.length && !r.hours ? (
+          /* "Call ahead" is only useful advice when there is a number on the
+             page to call. Sparse listings were telling visitors to phone a
+             restaurant whose number we do not hold. */
+          <p className="text-muted">
+            {r.phone
+              ? "Hours have not been added yet. Call ahead to confirm."
+              : r.website
+                ? "Hours have not been added yet. Check the restaurant's own website before you go."
+                : "Hours have not been added yet."}
+          </p>
+        ) : null}
         <p className="text-muted">{[r.address, `${town}, MO${r.zip ? ` ${r.zip}` : ""}`].filter(Boolean).join(", ")}</p>
         {r.phone || r.phoneAlt ? <p className="text-muted">{[r.phone, r.phoneAlt].filter(Boolean).join(" · ")}</p> : null}
       </section>
@@ -245,21 +257,4 @@ export default async function RestaurantPage({ params }: Props) {
       <p className="text-sm text-muted">Something wrong on this page? <Link href={`/contact?about=${r.slug}`} className="underline">Report a problem with this listing</Link>.</p>
     </div>
   );
-}
-
-/**
- * The street, only when the address really starts with a house number and what
- * follows is not just the town repeated. Sparse records hold "Branson" and
- * nothing else, which would otherwise be printed as a street name.
- */
-function streetOf(address: string | null | undefined, town: string): string | null {
-  if (!address) return null;
-  const numbered = address.match(/^\s*[\d-]+\s+(.*)$/);
-  if (!numbered) return null;
-  const rest = numbered[1]
-    .replace(/,?\s*(ste|suite|unit|#|bldg).*$/i, "")
-    .replace(/,.*$/, "")
-    .trim();
-  if (!rest || rest.toLowerCase() === town.toLowerCase()) return null;
-  return rest;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CUISINES, TOWNS, type Restaurant } from "../data/seed";
+import { placeLine } from "../lib/place";
 import { tintFor, type PhotoSlug } from "../data/photos";
 import { Photo, PhotoCover } from "./Photo";
 import type { Stats } from "../lib/data";
@@ -138,6 +139,7 @@ export function RestaurantCard({ r, stats, photo, house }: { r: Restaurant; stat
       <span className="flex flex-col gap-1 p-4">
         <span className="font-display font-bold text-lg leading-snug group-hover:text-brand">{r.name}</span>
         <Badges pick={r.pick} claimed={r.claimed} stats={stats} />
+        <span className="text-sm text-muted">{placeLine(r)}</span>
         <span className="text-sm text-muted">{cuisineLine(r)}{r.price ? ` \u00b7 ${r.price}` : ""}</span>
         <RatingLine stats={stats} />
       </span>

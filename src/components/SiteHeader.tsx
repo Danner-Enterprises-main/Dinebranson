@@ -8,9 +8,9 @@ import { Scissors } from "./ui";
 const PHONE = "(888) 995-8717";
 const TEL = "tel:8889958717";
 
-// Buffet left this list in Dec 2026: it has no listings, and with no label in
-// CUISINES it rendered as an anchor with no accessible name.
-const FOOD = navCuisines(["american", "breakfast", "barbecue", "steak", "seafood", "mexican", "pizza-italian", "burgers", "coffee", "ice-cream-sweets", "fine-dining"]);
+// Resolved through the registry, so a slug with no label can never render as
+// an anchor with no accessible name again.
+const FOOD = navCuisines(["american", "breakfast", "barbecue", "steak", "seafood", "mexican", "pizza-italian", "burgers", "buffet", "coffee", "ice-cream-sweets", "fine-dining"]);
 const TOWN = ["branson", "hollister", "branson-west", "kimberling-city", "indian-point", "ridgedale", "forsyth", "reeds-spring"];
 const MORE: [string, string, string][] = [
   ["/best", "Staff Top Picks", "Where our team eats"],
@@ -35,6 +35,7 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -45,9 +46,24 @@ export default function SiteHeader() {
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown); };
   }, []);
 
+  // The floating coupon helper is fixed to the viewport and sits over the nav
+  // panel's chips while it is open. It watches for this attribute.
+  useEffect(() => {
+    const body = document.body;
+    if (mobile) body.setAttribute("data-nav-open", "");
+    else body.removeAttribute("data-nav-open");
+    return () => body.removeAttribute("data-nav-open");
+  }, [mobile]);
+
   const enter = () => { if (closeTimer.current) clearTimeout(closeTimer.current); setOpen(true); };
   const leave = () => { closeTimer.current = setTimeout(() => setOpen(false), 180); };
-  const close = () => { setOpen(false); setMobile(false); };
+  const close = () => {
+    setOpen(false);
+    setMobile((wasOpen) => {
+      if (wasOpen) toggle.current?.focus();
+      return false;
+    });
+  };
   const link = "py-3 hover:underline underline-offset-4";
   const col = "font-display font-semibold text-[13px] tracking-wide text-muted mb-2";
   // min-h-11 keeps every target at 44px and keeps rows even when a long label
@@ -57,7 +73,7 @@ export default function SiteHeader() {
   return (
     <header ref={wrap} className="bg-brand text-white sticky top-0 z-40 shadow-[0_2px_0_rgb(0_0_0/0.12)]">
       <div className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between gap-3">
-        <Link href="/" aria-label="DineBranson home" className="shrink-0">
+        <Link href="/" aria-label="DineBranson home" onClick={close} className="shrink-0">
           <Image src="/logo-white.png" alt="Dine Branson" width={122} height={44} priority className="w-[100px] sm:w-[122px] h-auto" />
         </Link>
 
@@ -80,7 +96,7 @@ export default function SiteHeader() {
           <Link href="/coupons" data-track="coupon_cta_click" data-track-item="header" className="ticket shine flex items-center gap-2 px-5 min-h-11 font-display font-extrabold text-[15px] whitespace-nowrap">
             <Scissors size={18} /> Get Coupons
           </Link>
-          <button type="button" aria-label="Menu" aria-expanded={mobile} onClick={() => setMobile((v) => !v)} className="lg:hidden size-11 flex items-center justify-center rounded-[10px] hover:bg-brand-dark">
+          <button ref={toggle} type="button" aria-label="Menu" aria-expanded={mobile} aria-controls="mobile-nav" onClick={() => setMobile((v) => !v)} className="lg:hidden size-11 flex items-center justify-center rounded-[10px] hover:bg-brand-dark">
             <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
               {mobile ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
             </svg>
@@ -117,7 +133,7 @@ export default function SiteHeader() {
       ) : null}
 
       {mobile ? (
-        <div className="menu-in lg:hidden absolute inset-x-0 top-full bg-white text-ink max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-[0_18px_40px_rgb(0_0_0/0.18)]">
+        <div id="mobile-nav" className="menu-in lg:hidden absolute inset-x-0 top-full bg-white text-ink max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-[0_18px_40px_rgb(0_0_0/0.18)]">
           <div className="px-4 py-4 flex flex-col gap-4">
             <CouponTicket onNavigate={close} />
             <nav aria-label="Menu" className="flex flex-col text-[17px] font-medium">

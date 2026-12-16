@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import CouponForm from "../../components/CouponForm";
+import { EXPECTATION } from "../../components/CouponForm";
 import { breadcrumbLd, couponOfferLd, ld, og } from "../../lib/seo";
 
 // Coupon leads wait up to two minutes for follow-up answers before going to sales (see coupons/actions.ts).
@@ -90,7 +91,10 @@ export default function CouponsPage() {
               read <Link href="/reviews" className="text-brand underline font-semibold">Branson restaurant reviews</Link>, or start with a{" "}
               <Link href="/guides" className="text-brand underline font-semibold">dining guide</Link>.
             </p>
-            <a href="#top" className="self-start min-h-13 px-6 flex items-center rounded-[10px] ticket font-display font-extrabold">Claim Your Coupons</a>
+            <div className="flex flex-col gap-2">
+              <p className="text-[15px] text-ink/80 max-w-prose">{EXPECTATION}</p>
+              <a href="#top" className="self-start min-h-13 px-6 flex items-center rounded-[10px] ticket font-display font-extrabold">Claim Your Coupons</a>
+            </div>
           </section>
         </div>
       </div>

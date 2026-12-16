@@ -163,3 +163,10 @@ a.ticket:hover, button.ticket:hover { background: var(--color-coupon-dark); }
     .photo-tile:hover img, .photo-tile:focus-visible img { transform: none; }
   }
 }
+
+/* The navigation panel owns the screen while it is open. The coupon helper is
+   fixed to the viewport, so without this it sits on top of the panel's food
+   chips on phones and small tablets. It returns as soon as the panel closes. */
+body[data-nav-open] .coupon-launcher {
+  display: none;
+}

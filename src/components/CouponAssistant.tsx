@@ -148,7 +148,7 @@ export default function CouponAssistant() {
   return (
     <>
       {!open ? (
-        <div className="hidden sm:flex fixed z-50 bottom-5 right-5 flex-col items-end gap-2">
+        <div className="coupon-launcher hidden sm:flex fixed z-50 bottom-5 right-5 flex-col items-end gap-2">
           {teaser ? (
             <div className="pop-in relative max-w-64 rounded-2xl bg-white text-ink shadow-[0_10px_30px_rgb(0_0_0/0.22)] p-4 pr-9">
               <p className="font-display font-extrabold leading-snug">Visiting Branson soon?</p>

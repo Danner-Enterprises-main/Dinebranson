@@ -22,9 +22,8 @@ const nextConfig: NextConfig = {
         source: `/restaurants/${from}`, destination: `/restaurants/${to}`, permanent: true,
       })),
       // burgers-fast-food was split into burgers and fast-food.
-      // /cuisine/buffet is NOT redirected: it renders an explicit unavailable page
-      // with alternatives, because bouncing it to /restaurants silently reset the
-      // visitor to "All food" with no explanation.
+      // /cuisine/buffet is NOT redirected: Buffets is a published category again,
+      // now that Golden Corral, Hong Kong Buffet and Hibachi Grill carry the tag.
       { source: "/cuisine/burgers-fast-food", destination: "/cuisine/burgers", permanent: true },
       { source: "/cuisine/dinner-show", destination: "/dinner-shows", permanent: true },
       { source: "/default.aspx", destination: "/", permanent: true },

@@ -66,6 +66,7 @@ export const CUISINES: Record<string, string> = {
   sandwiches: "Sandwiches and subs",
   "fast-food": "Fast food",
   "bar-grill": "Bars and grills",
+  buffet: "Buffets",
   coffee: "Coffee shops",
   "cafe-bakery": "Cafes and bakeries",
   "ice-cream-sweets": "Ice cream and sweets",
@@ -201,13 +202,12 @@ export function navCuisines(slugs: string[]): Array<[string, string]> {
 }
 
 /**
- * Slugs that used to be categories and now have no inventory. They get an
- * explicit unavailable page with alternatives, never a silent reset to All food.
+ * Slugs that were categories and now have no inventory. They get an explicit
+ * unavailable page with alternatives, never a silent reset to All food.
+ *
+ * Empty today. "buffet" sat here briefly because no listing carried the tag —
+ * the tag was missing, not the restaurants. Check the data before retiring a
+ * category: an empty result can mean nothing is labelled, not nothing exists.
  */
-export const RETIRED_CUISINES: Record<string, { label: string; reason: string; instead: Array<[string, string]> }> = {
-  buffet: {
-    label: "Buffets",
-    reason: "We do not list buffets as a category of their own. Branson's buffet restaurants are filed under the food they serve, so you will find them in the categories below.",
-    instead: [["american", "American"], ["bar-grill", "Bars and grills"], ["barbecue", "Barbecue"]],
-  },
-};
+export const RETIRED_CUISINES: Record<string, { label: string; reason: string; instead: Array<[string, string]> }> = {};
+

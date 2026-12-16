@@ -6,6 +6,14 @@ import { track } from "../lib/track";
 import { leadSource } from "../lib/attribution";
 import { Chips, YESNO } from "./CouponFollowUps";
 
+/**
+ * Said before the first button, not after it. The first button used to read
+ * "Get Coupons" and advanced to a contact form, so visitors met a request for
+ * their mobile number without warning.
+ */
+export const EXPECTATION =
+  "Tell us about your trip, then enter your name, mobile number and email. We'll send matching coupons by text and email.";
+
 export const CONSENT_TEXT =
   "I agree to receive promotional calls and texts from Branson Internet Ventures, LLC dba Save on Branson at this number, including by autodialer or prerecorded voice. Consent is not required to purchase. Msg and data rates may apply. Reply STOP to opt out.";
 
@@ -160,7 +168,7 @@ export default function CouponForm() {
           <label htmlFor="c2" className="text-sm text-muted">Send me the Branson Insider e-newsletter</label>
         </div>
         {error ? <p role="alert" className="text-[#8a1c1c] font-semibold">{error}</p> : null}
-        <button type="submit" disabled={busy} className={go}>{busy ? "Sending…" : "Claim Your Coupons"}</button>
+        <button type="submit" disabled={busy} className={go}>{busy ? "Sending…" : "Send my coupons"}</button>
         <button type="button" onClick={() => setStep(1)} className="min-h-11 text-muted">Back</button>
       </form>
     );
@@ -177,7 +185,8 @@ export default function CouponForm() {
       <Chips legend="How many people?" options={PARTY} value={party} onPick={setParty} cols="grid grid-cols-4 gap-2" />
       <Chips legend="Anyone in your group 50 or older?" options={YESNO} value={senior} onPick={setSenior} cols="grid grid-cols-2 gap-2" />
       <Chips legend="Do any of these apply to you? We check each one for discounts." options={AFFIL} value={affil} onPick={pickAffil} cols="grid grid-cols-2 gap-2" />
-      <button type="button" onClick={() => { track("coupon_step_complete", { step: 1, when_coming: when || undefined, party_size: party || undefined, senior: senior || undefined, memberships: affil.join(", ") || undefined }); setStep(2); window.scrollTo({ top: 0 }); }} className={go}>Get Coupons</button>
+      <p className="text-[15px] text-ink/80">{EXPECTATION}</p>
+      <button type="button" onClick={() => { track("coupon_step_complete", { step: 1, when_coming: when || undefined, party_size: party || undefined, senior: senior || undefined, memberships: affil.join(", ") || undefined }); setStep(2); window.scrollTo({ top: 0 }); }} className={go}>Next — contact details</button>
       <p className="text-[13px] text-[#595959] text-center">Free. No payment. Takes under a minute.</p>
     </div>
   );
