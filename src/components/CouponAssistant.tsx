@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { PERIODS, ADULTS } from "../lib/trip";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { saveLead, type LeadPayload } from "../app/coupons/actions";
@@ -15,8 +16,8 @@ import { CouponChat } from "./ui";
 type Step = "start" | "when" | "party" | "senior" | "member" | "name" | "phone" | "consent" | "email" | "sending" | "done" | "food";
 type Msg = { from: "bot" | "me"; text: string };
 
-const WHEN = ["This month", "Next month", "2 to 3 months", "Not sure yet"];
-const PARTY = ["1-2", "3-4", "5-6", "7+"];
+const WHEN = PERIODS;
+const PARTY = ADULTS;
 const FOOD = ["american", "breakfast", "barbecue", "steak", "seafood", "mexican", "pizza-italian", "burgers"];
 const HIDE = /^\/(coupons|portal|admin|claim|auth)(\/|$)/;
 
