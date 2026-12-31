@@ -5,6 +5,7 @@ import { saveLead, type LeadPayload } from "../app/coupons/actions";
 import { track } from "../lib/track";
 import { leadSource } from "../lib/attribution";
 import { Chips, YESNO } from "./CouponFollowUps";
+import { PERIODS, ADULTS, KIDS, isDate, isZip, today } from "../lib/trip";
 
 /**
  * Said before the first button, not after it. The first button used to read
@@ -20,8 +21,7 @@ export const CONSENT_TEXT =
 export const THANKS_PATH = "/branson-coupons/confirmation.aspx";
 export const THANKS_KEY = "db_lead";
 
-const WHEN = ["This month", "Next month", "2 to 3 months", "Not sure yet"];
-const PARTY = ["1-2", "3-4", "5-6", "7+"];
+const KNOWS = ["Yes, I have dates", "Not yet"];
 // Same questions as the deals.dinebranson.com form. The first screen keeps the ones that decide
 // which discounts apply; the rest follow the contact step so they never block a lead.
 export const AFFIL = ["AAA member", "AARP member", "Military or veteran", "Law enforcement", "Firefighter or EMT", "Timeshare owner", "Travel club member", "RCI or Interval International", "Campground membership", "None of these"];
@@ -31,8 +31,14 @@ export default function CouponForm() {
   const idRef = useRef<string>("");
   const partialSent = useRef(false);
   const [step, setStep] = useState(1);
-  const [when, setWhen] = useState("");
-  const [party, setParty] = useState("");
+  const [knows, setKnows] = useState("");
+  const [arrival, setArrival] = useState("");
+  const [departure, setDeparture] = useState("");
+  const [period, setPeriod] = useState("");
+  const [adults, setAdults] = useState("");
+  const [kids, setKids] = useState("");
+  const [lodging, setLodging] = useState("");
+  const [zip, setZip] = useState("");
   const [senior, setSenior] = useState("");
   const [affil, setAffil] = useState<string[]>([]);
   const [first, setFirst] = useState("");
@@ -56,7 +62,31 @@ export default function CouponForm() {
     const extras: Extras = {};
     if (affil.length) extras.memberships = affil;
     if (last.trim()) extras.last_name = last.trim().slice(0, 80);
+    if (hasDates) {
+      extras.arrival = arrival;
+      if (isDate(departure) && departure >= arrival) extras.departure = departure;
+    }
+    if (adults) extras.adults = adults;
+    if (kids) extras.children = kids;
+    if (lodging) extras.lodging_booked = lodging;
+    if (isZip(zip)) extras.zip = zip.trim();
     return { when_coming: when || undefined, party_size: party || undefined, senior: senior || undefined, source: source(), company, extras };
+  }
+  // Exact dates when the guest has them; otherwise the period they picked, which may be "Not sure yet".
+  const hasDates = knows === KNOWS[0] && isDate(arrival);
+  const when = hasDates ? "Exact dates" : knows === KNOWS[1] ? period : "";
+  const party = adults ? String((parseInt(adults, 10) || 0) + (parseInt(kids, 10) || 0)) : "";
+  function next() {
+    const missing = !knows ? "Tell us whether you know your travel dates."
+      : knows === KNOWS[0] && !isDate(arrival) ? "Pick your arrival date, or choose \"Not yet\"."
+      : knows === KNOWS[1] && !period ? "Pick about when you are coming, or \"Not sure yet\"."
+      : !adults ? "Tell us how many adults are coming."
+      : "";
+    setError(missing);
+    if (missing) return;
+    track("coupon_step_complete", { step: 1, when_coming: when || undefined, party_size: party || undefined, senior: senior || undefined, lodging_booked: lodging || undefined, memberships: affil.join(", ") || undefined });
+    setStep(2);
+    window.scrollTo({ top: 0 });
   }
   const phoneOk = phone.replace(/\D/g, "").length >= 10;
   const emailOk = /^\S+@\S+\.\S+$/.test(email);
@@ -73,8 +103,8 @@ export default function CouponForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!first.trim() || !last.trim() || !phoneOk || !emailOk) {
-      setError("Please enter your first and last name, a 10-digit mobile number and a valid email.");
+    if (!first.trim() || !last.trim() || !phoneOk || !emailOk || !isZip(zip)) {
+      setError("Please enter your first and last name, a 10-digit mobile number, a valid email and your 5-digit home ZIP code.");
       return;
     }
     setError("");
@@ -94,6 +124,7 @@ export default function CouponForm() {
       // once, from what is stored here. user_data feeds enhanced conversions; ad platforms hash it.
       const lead = {
         id: leadId(), consent, at: Date.now(), counted: false,
+        answers: { adults, children: kids, lodging_booked: lodging, zip: zip.trim() },
         event: {
           form_name: "coupon_request", when_coming: when || undefined, party_size: party || undefined, senior: senior || undefined,
           sms_consent: consent,
@@ -153,6 +184,10 @@ export default function CouponForm() {
           <label htmlFor="em" className="font-semibold text-[15px]">Email</label>
           <input id="em" name="email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={savePartial} className={input} />
         </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="zp" className="font-semibold text-[15px]">Home ZIP code</label>
+          <input id="zp" name="postal-code" inputMode="numeric" autoComplete="postal-code" maxLength={5} value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))} className={input} />
+        </div>
         <div className="absolute -left-[9999px]" aria-hidden="true">
           <label htmlFor="company">Company</label>
           <input id="company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
@@ -169,7 +204,7 @@ export default function CouponForm() {
         </div>
         {error ? <p role="alert" className="text-[#8a1c1c] font-semibold">{error}</p> : null}
         <button type="submit" disabled={busy} className={go}>{busy ? "Sending…" : "Send my coupons"}</button>
-        <button type="button" onClick={() => setStep(1)} className="min-h-11 text-muted">Back</button>
+        <button type="button" onClick={() => { setError(""); setStep(1); }} className="min-h-11 text-muted">Back</button>
       </form>
     );
   }
@@ -181,12 +216,28 @@ export default function CouponForm() {
         <p className="text-muted">We search Branson coupon guides and member discount networks, like AAA, AARP and military, for savings you qualify for. A few quick taps to start.</p>
       </div>
       <div className="flex gap-1.5" aria-hidden="true"><div className={bar(true)} /><div className={bar(false)} /></div>
-      <Chips legend="When are you coming?" options={WHEN} value={when} onPick={setWhen} cols="grid grid-cols-2 gap-2" />
-      <Chips legend="How many people?" options={PARTY} value={party} onPick={setParty} cols="grid grid-cols-4 gap-2" />
+      <Chips legend="Do you know your travel dates?" options={KNOWS} value={knows} onPick={setKnows} cols="grid grid-cols-2 gap-2" />
+      {knows === KNOWS[0] ? (
+        <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="arr" className="font-semibold text-[15px]">Arriving</label>
+            <input id="arr" type="date" min={today()} value={arrival} onChange={(e) => setArrival(e.target.value)} className={input} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="dep" className="font-semibold text-[15px]">Leaving (optional)</label>
+            <input id="dep" type="date" min={arrival || today()} value={departure} onChange={(e) => setDeparture(e.target.value)} className={input} />
+          </div>
+        </div>
+      ) : null}
+      {knows === KNOWS[1] ? <Chips legend="About when are you coming?" options={PERIODS} value={period} onPick={setPeriod} cols="grid grid-cols-2 gap-2" /> : null}
+      <Chips legend="How many adults?" options={ADULTS} value={adults} onPick={setAdults} cols="grid grid-cols-6 gap-2" />
+      <Chips legend="How many children?" options={KIDS} value={kids} onPick={setKids} cols="grid grid-cols-5 gap-2" />
+      <Chips legend="Is your lodging booked?" options={YESNO} value={lodging} onPick={setLodging} cols="grid grid-cols-2 gap-2" />
       <Chips legend="Anyone in your group 50 or older?" options={YESNO} value={senior} onPick={setSenior} cols="grid grid-cols-2 gap-2" />
       <Chips legend="Do any of these apply to you? We check each one for discounts." options={AFFIL} value={affil} onPick={pickAffil} cols="grid grid-cols-2 gap-2" />
       <p className="text-[15px] text-ink/80">{EXPECTATION}</p>
-      <button type="button" onClick={() => { track("coupon_step_complete", { step: 1, when_coming: when || undefined, party_size: party || undefined, senior: senior || undefined, memberships: affil.join(", ") || undefined }); setStep(2); window.scrollTo({ top: 0 }); }} className={go}>Next — contact details</button>
+      {error ? <p role="alert" className="text-[#8a1c1c] font-semibold">{error}</p> : null}
+      <button type="button" onClick={next} className={go}>Next — contact details</button>
       <p className="text-[13px] text-[#595959] text-center">Free. No payment. Takes under a minute.</p>
     </div>
   );

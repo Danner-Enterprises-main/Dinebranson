@@ -4,7 +4,7 @@ import CouponFollowUps from "./CouponFollowUps";
 import { THANKS_KEY } from "./CouponForm";
 import { track } from "../lib/track";
 
-type Saved = { id: string; consent: boolean };
+type Saved = { id: string; consent: boolean; answers: Record<string, string> };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // The lead this visitor just submitted on our coupon form, if any. Visitors who arrive from
@@ -16,9 +16,16 @@ function read(): Saved | null {
   if (raw === cache.raw) return cache.value;
   let value: Saved | null = null;
   try {
-    const v = raw ? (JSON.parse(raw) as { id?: unknown; consent?: unknown; at?: unknown }) : null;
+    const v = raw ? (JSON.parse(raw) as { id?: unknown; consent?: unknown; at?: unknown; answers?: unknown }) : null;
     const fresh = typeof v?.at === "number" && Date.now() - v.at < 60 * 60 * 1000;
-    if (v && fresh && typeof v.id === "string" && UUID.test(v.id)) value = { id: v.id, consent: v.consent === true };
+    if (v && fresh && typeof v.id === "string" && UUID.test(v.id)) {
+      // What the form already asked, so the follow-up questions do not ask it again.
+      const answers: Record<string, string> = {};
+      if (v.answers && typeof v.answers === "object") {
+        for (const [k, a] of Object.entries(v.answers as Record<string, unknown>)) if (typeof a === "string" && a) answers[k] = a.slice(0, 40);
+      }
+      value = { id: v.id, consent: v.consent === true, answers };
+    }
   } catch { /* not ours */ }
   cache = { raw, value };
   return value;
@@ -58,7 +65,7 @@ export default function ThankYouFollowUps() {
   return (
     <section aria-label="More about your trip" className="rounded-3xl bg-white border border-line p-5 sm:p-7">
       <div className="mx-auto max-w-2xl flex flex-col gap-5">
-        <CouponFollowUps leadId={lead.id} />
+        <CouponFollowUps leadId={lead.id} known={lead.answers} />
       </div>
     </section>
   );

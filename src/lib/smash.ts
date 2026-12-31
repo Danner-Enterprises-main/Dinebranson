@@ -3,6 +3,7 @@
 // address never reaches the visitor's browser. Field names follow GTN's "Smash API" reference, and the
 // wording inside `interests` matches what the deals page sends, because SMASH lead scoring reads it.
 import { createClient } from "@supabase/supabase-js";
+import { TRAVEL_PERIOD_ID, isDate } from "./trip";
 
 const DEFAULT_URL = "https://apiv2.saveonbranson.com/api/services/app/Contacts/CreateContact";
 const DEFAULT_CAMPAIGN = "4888625477";
@@ -95,12 +96,31 @@ export function smashPayload(lead: LeadRow, visitor: Visitor = {}) {
   list(x.activities).forEach((v) => add(tagOf(v)));
   list(x.memberships).forEach((v) => add(MEMBERSHIP[v]));
 
+  // When they are coming: exact dates go in `arrival` / `departure`; without them, the travel-period ID.
+  const arrival = isDate(x.arrival) ? x.arrival : "";
+  const departure = arrival && isDate(x.departure) && x.departure >= arrival ? x.departure : "";
+  const travelPeriod = arrival ? undefined : TRAVEL_PERIOD_ID[lead.when_coming ?? ""];
+  // Noon UTC keeps the calendar day the same whichever time zone SMASH reads it in.
+  const stamp = (day: string) => (day ? `${day}T12:00:00.000Z` : undefined);
+  const coming = arrival ? `Coming: arrives ${arrival}${departure ? `, departs ${departure}` : ""}`
+    : lead.when_coming ? `Coming: ${lead.when_coming}` : "";
+
+  // Head count. "6+" is sent as 6 and the plus stays in the notes. The coupon helper only asks for a total.
+  const num = (v: unknown) => { const n = parseInt(text(v), 10); return Number.isFinite(n) && n >= 0 ? n : undefined; };
+  const adults = num(x.adults);
+  const children = num(x.children);
+  const total = adults !== undefined || children !== undefined ? (adults ?? 0) + (children ?? 0) : num(lead.party_size);
+  const open = [text(x.adults), text(x.children)].some((v) => v.endsWith("+"));
+  const size = adults !== undefined
+    ? `Party: ${text(x.adults)} adult${text(x.adults) === "1" ? "" : "s"}${children ? `, ${text(x.children)} child${text(x.children) === "1" ? "" : "ren"}` : ""}`
+    : lead.party_size ? `Party size: ${lead.party_size}` : "";
+
   // Free text and anything SMASH has no field for goes in the notes the rep reads.
   const where = [text(x.lodging_where), text(x.lodging_type)].filter(Boolean);
   const notes = [
     text(x.notes, 1000),
-    lead.when_coming ? `Coming: ${lead.when_coming}` : "",
-    lead.party_size ? `Party size: ${lead.party_size}` : "",
+    coming,
+    open || adults === undefined ? size : "",
     where.length ? `Lodging booked: ${where.join(", ")}` : "",
     text(x.shows_wanted) ? `Shows wanted: ${text(x.shows_wanted)}` : "",
     HOW[text(x.shows_how)] ? `Shows booked by: ${HOW[text(x.shows_how)]}` : "",
@@ -108,7 +128,7 @@ export function smashPayload(lead: LeadRow, visitor: Visitor = {}) {
     s.form === "assistant" ? "Source: DineBranson.com coupon helper" : "Source: DineBranson.com coupon form",
   ].filter(Boolean).map((n) => n.replace(/\.$/, ""));
 
-  const count = (v: unknown) => { const n = parseInt(text(v), 10); return Number.isFinite(n) ? String(n) : undefined; };
+  const count = (n: number | undefined) => (n === undefined ? undefined : String(n));
   const d = device(visitor.userAgent ?? "");
   const tag = (k: string) => text(s[k]) || null;
 
@@ -120,12 +140,16 @@ export function smashPayload(lead: LeadRow, visitor: Visitor = {}) {
     address: text(x.address, 50),
     city: text(x.city, 50),
     state: text(x.state, 2).toUpperCase(),
-    postalCode: text(x.zip, 20),
+    postalCode: text(x.zip, 20).replace(/[^0-9A-Za-z -]/g, ""),
     phone: (lead.phone ?? "").replace(/\D/g, "").slice(-10),
     email: text(lead.email, 50),
-    adults: count(x.adults),
-    children: count(x.children),
+    travelers: count(total),
+    adults: count(adults ?? total),
+    children: count(children),
     over55: yesNo(lead.senior),
+    travelPeriod,
+    arrival: stamp(arrival),
+    departure: stamp(departure),
     lodgingBooked: yesNo(x.lodging_booked),
     plans: notes.join(". ").slice(0, 2000),
     interests: interests.join(", "),

@@ -2,10 +2,9 @@
 import { useEffect, useState } from "react";
 import { saveLead } from "../app/coupons/actions";
 import { track } from "../lib/track";
+import { ADULTS, KIDS } from "../lib/trip";
 
 export const YESNO = ["Yes", "No"];
-const ADULTS = ["1", "2", "3", "4", "5+"];
-const KIDS = ["0", "1", "2", "3", "4+"];
 const NIGHTS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10 or more"];
 const LAST_VISIT = ["This year", "1-2 years ago", "3-5 years ago", "6-10 years ago", "More than 10 years ago", "Never, this is my first trip"];
 const OCCASION = ["Anniversary", "Birthday", "Church trip", "Conference", "Girls' trip", "Graduation", "Reunion", "Sporting event", "Wedding", "Spring Break", "Memorial Day", "Fourth of July", "Labor Day", "Veterans Week", "Thanksgiving", "Christmas", "New Year's Eve", "Valentine's Day"];
@@ -43,8 +42,9 @@ export function Chips({ legend, options, value, onPick, cols }: { legend: string
 
 
 /** The optional trip questions asked after the contact step. Each answer saves to the lead as it is given. */
-export default function CouponFollowUps({ leadId, offline = false }: { leadId: string; offline?: boolean }) {
-  const [x, setX] = useState<Extras>({});
+/** `known`: answers the coupon form already collected. They are shown as answered or left out here. */
+export default function CouponFollowUps({ leadId, offline = false, known = {} }: { leadId: string; offline?: boolean; known?: Record<string, string> }) {
+  const [x, setX] = useState<Extras>(known);
   const input = "h-13 rounded-[10px] border-2 border-[#b8b8b8] px-3.5 text-[17px] w-full";
   const group = "rounded-2xl border border-line bg-white p-4 flex flex-col gap-4";
   const h = "font-display font-extrabold text-xl";
@@ -92,8 +92,8 @@ export default function CouponFollowUps({ leadId, offline = false }: { leadId: s
 
         <section className={group}>
           <h3 className={h}>Who is coming</h3>
-          {single("adults", "Adults", ADULTS, "grid grid-cols-5 gap-2")}
-          {single("children", "Children", KIDS, "grid grid-cols-5 gap-2")}
+          {known.adults ? null : single("adults", "Adults", ADULTS, "grid grid-cols-6 gap-2")}
+          {known.adults ? null : single("children", "Children", KIDS, "grid grid-cols-5 gap-2")}
           {single("last_visit", "When did you last visit Branson?", LAST_VISIT)}
           {multi("occasion", "Celebrating or coming for something?", OCCASION)}
         </section>
@@ -101,7 +101,7 @@ export default function CouponFollowUps({ leadId, offline = false }: { leadId: s
         <section className={group}>
           <h3 className={h}>Where you are staying</h3>
           {single("nights", "How many nights?", NIGHTS)}
-          {single("lodging_booked", "Is your lodging booked?", YESNO, "grid grid-cols-2 gap-2")}
+          {known.lodging_booked ? null : single("lodging_booked", "Is your lodging booked?", YESNO, "grid grid-cols-2 gap-2")}
           {str("lodging_booked") === "Yes" ? (
             <>
               {single("lodging_type", "What kind of place?", LODGE_BOOKED)}
